@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#17181a">
+<meta name="description" content="Studio do tworzenia phonk driftu w przeglądarce.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phonk Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Phonk Drift Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="menubar">
+    <div class="brand" id="brand"></div>
+    <nav class="menus" id="menus" aria-label="Menu"></nav>
+    <input id="projName" class="projname" aria-label="Nazwa projektu" maxlength="40" spellcheck="false">
+    <div class="mb-right" id="audioInfo"></div>
+  </header>
+
+  <div class="transport">
+    <div class="tgrp">
+      <button class="tbtn" id="btnStop" data-tip="Stop (Spacja)" aria-label="Stop"></button>
+      <button class="tbtn play" id="btnPlay" data-tip="Odtwarzaj od początku (Spacja)" aria-label="Odtwarzaj"></button>
+      <select id="loop" data-tip="Tryb pętli: cały utwór, wybrana sekcja albo bez pętli" aria-label="Tryb pętli">
+        <option value="song">Pętla: utwór</option><option value="section">Pętla: sekcja</option><option value="off">Bez pętli</option>
+      </select>
+    </div>
+    <div class="tgrp">
+      <div class="lcdbox"><span class="lcdl">TAKT</span><div class="lcd" id="tBars" data-tip="Pozycja: takt . uderzenie . szesnastka">001.1.01</div></div>
+      <div class="lcdbox"><span class="lcdl">CZAS</span><div class="lcd sm" id="tClock" data-tip="Czas od początku utworu" style="min-width:92px">00:00.0</div></div>
+    </div>
+    <div class="tgrp" id="tempoGrp">
+      <div class="lcdbox"><span class="lcdl">TEMPO</span><input class="lcd inp" id="bpm" type="number" min="90" max="190" step="1" data-tip="Tempo w BPM. Phonk drift: 130–150" aria-label="Tempo BPM"></div>
+      <div class="lcdbox"><span class="lcdl">TONACJA</span><select class="lcd sel" id="key" data-tip="Tonacja molowa. Przesuwa bas, cowbell i drone" aria-label="Tonacja"></select></div>
+    </div>
+    <div class="tgrp">
+      <div class="lcdbox"><span class="lcdl">SEKCJA</span><div class="lcd txt" id="tSec" data-tip="Aktualnie grana sekcja">—</div></div>
+    </div>
+    <div class="tgrp grow"></div>
+    <div class="tgrp last">
+      <div class="mmeter"><canvas id="mMeter" width="150" height="24" data-tip="Poziom wyjściowy (master)"></canvas><span class="lcdl">WYJŚCIE</span></div>
+      <button class="btn primary" id="btnExport" data-tip="Renderuje cały utwór do pliku WAV (normalizacja do -1 dBFS)">Eksport WAV</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="browser" id="browser" aria-label="Biblioteka"></aside>
+    <main class="center">
+      <section class="arr panel" id="arrPanel">
+        <div class="ph">Aranżacja<span class="sp"></span>
+          <button class="btn sm" id="btnAddSec" data-tip="Dodaje nową sekcję na końcu utworu">+ Sekcja</button>
+          <button class="btn sm" id="zoomOut" data-tip="Oddal oś czasu" aria-label="Oddal">−</button>
+          <button class="btn sm" id="zoomIn" data-tip="Przybliż oś czasu" aria-label="Przybliż">+</button>
+        </div>
+        <div class="arr-wrap">
+          <div class="arr-heads" id="arrHeads"></div>
+          <div class="arr-scroll" id="arrScroll"><div class="arr-body" id="arrBody"></div></div>
+        </div>
+      </section>
+      <section class="bottom">
+        <div class="editor" id="editor">
+          <div class="tabs" id="tabs" role="tablist"></div>
+          <div class="pane" id="pane"></div>
+        </div>
+        <div class="mixer" id="mixer" aria-label="Mikser"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar"><span id="tip">Najedź na element, aby zobaczyć opis.</span><span class="sp"></span><span id="msg"></span></footer>
+</div>
+
+<div id="spot" class="spot" hidden></div>
+<aside id="tut" class="tut" hidden aria-live="polite"></aside>
+<dialog id="dlg"></dialog>
+<div id="busy" class="busy" hidden><div>Renderuję utwór…</div></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script src="audio.js"></script>
+<script src="state.js"></script>
+<script src="ui.js"></script>
+<script src="tutorial.js"></script>
+<script>initUI(); initTutorial();</script>
+</body>
+</html>
