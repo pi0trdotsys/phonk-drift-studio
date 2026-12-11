@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node tests/serve.js",
     "check": "node scripts/check-syntax.js",
-    "test:unit": "node --test tests/unit/",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
     "test:e2e": "playwright test",
     "test": "npm run check && npm run test:unit && npm run test:e2e",
     "screenshots": "node scripts/screenshots.mjs",
