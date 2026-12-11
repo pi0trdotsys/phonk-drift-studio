@@ -1,109 +1,113 @@
 # Phonk Drift Studio
 
+[Polski](README.pl.md) · **English**
+
 [![CI/CD](https://github.com/pi0trdotsys/phonk-drift-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/phonk-drift-studio/actions/workflows/ci.yml)
 
-Studio do tworzenia **phonk driftu** w przeglądarce: ciężki bas 808, melodia z cowbella i dźwięki przyspieszającego samochodu sportowego. Całość działa na **Web Audio API**, bez serwera, bez bibliotek i bez gotowych sampli. Każdy dźwięk jest syntezowany w locie. Aplikacja jest PWA, więc po pierwszym otwarciu działa **offline**, także po zainstalowaniu na telefonie.
+A browser studio for making **phonk drift**: heavy 808 bass, a cowbell melody and the sound of an accelerating sports car. It is built on the **Web Audio API**, with no server, no libraries and no ready-made samples. Every sound is synthesised on the fly. The app is a PWA, so after the first visit it works **offline**, including when installed on a phone.
 
-**Uruchom online: https://pi0trdotsys.github.io/phonk-drift-studio/**
+> The interface is in Polish. The tutorial, tooltips and screenshots below are in Polish too.
 
-![Widok główny: oś czasu, sekwencer i mikser podczas odtwarzania](docs/screenshots/01-przeglad.png)
+**Live demo: https://pi0trdotsys.github.io/phonk-drift-studio/**
 
-## Co potrafi
+![Main view: timeline, sequencer and mixer during playback](docs/screenshots/01-przeglad.png)
 
-- **Aranżacja na osi czasu.** Pięć ścieżek (bębny, 808, cowbell, auto, klimat) i sekcje: intro, build-up, drop, przerwa, outro. Klip włączasz klikiem, a długość sekcji zmieniasz przeciągnięciem jej brzegu.
-- **Edytory.** Sekwencer perkusji (2 takty po 16 kroków), piano roll dla basu 808 i cowbella w skali frygijskiej.
-- **Silnik auta.** Syntezowany silnik z obrotomierzem, turbo, blow-offem, strzałami z wydechu i piskiem opon. Pad REV pozwala rozkręcać go na żywo.
-- **Mikser.** Fadery w dB, panorama, mute/solo, mierniki poziomu i master z saturacją oraz sidechainem.
-- **Samouczek.** 11 interaktywnych lekcji, które podświetlają element interfejsu i potrafią wykonać krok za Ciebie, oraz **kontrola jakości** (16 reguł gatunku) na Twoim projekcie.
-- **Eksport WAV** 16-bit stereo, normalizowany do -1 dBFS. Zapis i odczyt projektów do pliku `.phonk.json`, cofanie i ponawianie, 4 presety.
+## Features
+
+- **Timeline arrangement.** Five tracks (drums, 808, cowbell, car, atmosphere) and sections: intro, build-up, drop, break, outro. Click a clip to toggle a layer, drag a section's edge to resize it.
+- **Editors.** A drum step sequencer (2 bars of 16 steps) and piano rolls for the 808 bass and the cowbell, locked to the Phrygian scale.
+- **Car engine.** A synthesised engine with a tachometer, turbo, blow-off, exhaust pops and tyre screech. The REV pad lets you rev it live.
+- **Mixer.** dB faders, pan, mute/solo, level meters, and a master bus with saturation and sidechain ducking.
+- **Tutorial.** 11 interactive lessons that highlight the relevant part of the interface and can perform the step for you, plus a **quality check** (16 genre rules) run against your project.
+- **WAV export** (16-bit stereo, normalised to -1 dBFS). Save and load projects as `.phonk.json`, undo/redo, 4 presets.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/02-piano-roll.png" alt="Piano roll basu 808"><br><sub><b>Piano roll</b> – bas 808 w skali frygijskiej</sub></td>
-    <td width="50%"><img src="docs/screenshots/03-silnik.png" alt="Obrotomierz i pady efektów silnika"><br><sub><b>Silnik</b> – obrotomierz i pady (REV wciśnięty)</sub></td>
+    <td width="50%"><img src="docs/screenshots/02-piano-roll.png" alt="808 bass piano roll"><br><sub><b>Piano roll</b>: 808 bass in the Phrygian scale</sub></td>
+    <td width="50%"><img src="docs/screenshots/03-silnik.png" alt="Tachometer and engine effect pads"><br><sub><b>Engine</b>: tachometer and pads (REV held down)</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/04-brzmienie.png" alt="Knoby brzmienia"><br><sub><b>Brzmienie</b> – knoby basu, cowbella i charakteru</sub></td>
-    <td width="50%"><img src="docs/screenshots/05-samouczek.png" alt="Samouczek z podświetleniem sekwencera"><br><sub><b>Samouczek</b> – lekcja z podświetleniem elementu</sub></td>
+    <td width="50%"><img src="docs/screenshots/04-brzmienie.png" alt="Sound design knobs"><br><sub><b>Sound</b>: bass, cowbell and character knobs</sub></td>
+    <td width="50%"><img src="docs/screenshots/05-samouczek.png" alt="Tutorial highlighting the sequencer"><br><sub><b>Tutorial</b>: a lesson with the element highlighted</sub></td>
   </tr>
 </table>
 
-### Kontrola jakości
+### Quality check
 
-Ostatnia lekcja sprawdza projekt pod kątem zasad gatunku (tempo 130–150 BPM, clap na 2 i 4, bas od prymy, liczba nut, sidechain, headroom i inne) i mówi, co poprawić.
+The last tutorial lesson checks your project against genre conventions (tempo 130–150 BPM, clap on beats 2 and 4, bass starting on the root, note counts, sidechain, headroom and more) and tells you what to fix.
 
-![Kontrola jakości z jedną niespełnioną regułą](docs/screenshots/06-kontrola-jakosci.png)
+![Quality check with one failing rule](docs/screenshots/06-kontrola-jakosci.png)
 
-### Telefon
+### Phone
 
-Na wąskich ekranach układ przechodzi w jedną kolumnę, a oś czasu i mikser przewija się poziomo.
+On narrow screens the layout collapses to a single column, and the timeline and mixer scroll horizontally.
 
-<img src="docs/screenshots/07-telefon.png" alt="Widok na telefonie" width="320">
+<img src="docs/screenshots/07-telefon.png" alt="Phone layout" width="320">
 
-*Wszystkie zrzuty powstają automatycznie ze skryptu `npm run screenshots` (prawdziwa przeglądarka, odtwarzanie w toku).*
+*All screenshots are generated by `npm run screenshots` (a real browser, with playback running).*
 
-## Instalacja jako aplikacja (offline)
+## Install as an app (offline)
 
-Otwórz adres powyżej i raz poczekaj, aż strona się wczyta. Potem:
+Open the demo link and wait for the page to load once. Then:
 
-- **iPhone/iPad (Safari):** Udostępnij → „Dodaj do ekranu początkowego".
-- **Android (Chrome):** menu ⋮ → „Zainstaluj aplikację".
-- **Komputer (Chrome/Edge):** ikona instalacji w pasku adresu.
+- **iPhone/iPad (Safari):** Share → "Add to Home Screen".
+- **Android (Chrome):** ⋮ menu → "Install app".
+- **Desktop (Chrome/Edge):** the install icon in the address bar.
 
-Uwagi: na iPhonie przełącznik wyciszenia może zagłuszyć dźwięk z przeglądarki, a dźwięk startuje dopiero po pierwszym dotknięciu ekranu (wymóg przeglądarek).
+Notes: on iPhone the silent switch can mute browser audio, and sound only starts after the first tap on the screen (a browser requirement).
 
-## Uruchomienie lokalnie
+## Run locally
 
-Wymagany jest Node.js 20 lub nowszy. Sama aplikacja nie ma zależności, a pakiety są potrzebne tylko do testów.
+Requires Node.js 20 or newer. The app itself has no dependencies; packages are only needed for testing.
 
 ```bash
 node tests/serve.js        # http://localhost:4173
 ```
 
-Service worker i instalacja PWA działają na `localhost` oraz przez HTTPS.
+The service worker and PWA installation work on `localhost` and over HTTPS.
 
-## Testy
+## Tests
 
 ```bash
 npm ci
-npx playwright install chromium   # raz, dla testów w przeglądarce
-npm test                          # składnia + jednostkowe + e2e
+npx playwright install chromium   # once, for the browser tests
+npm test                          # syntax + unit + e2e
 ```
 
-| Polecenie | Co robi |
+| Command | What it does |
 |---|---|
-| `npm run check` | Sprawdza składnię skryptów i poprawność manifestu |
-| `npm run test:unit` | 31 testów jednostkowych (`node:test`): stan projektu, walidacja, cofanie, miks, generator wzorów, kontrola jakości, kodowanie WAV, spójność PWA i paczki |
-| `npm run test:e2e` | 29 testów w przeglądarce (Playwright): edytory, mikser, samouczek, zapis i odczyt projektów, odtwarzanie, render offline, eksport WAV, instalacja service workera i **działanie po odcięciu sieci** |
-| `npm run build` | Buduje paczkę do publikacji w `_site/` |
-| `npm run screenshots` | Odświeża zrzuty ekranu w `docs/screenshots/` |
+| `npm run check` | Checks script syntax and manifest validity |
+| `npm run test:unit` | 31 unit tests (`node:test`): project state, validation, undo/redo, mixing, pattern generator, quality check, WAV encoding, PWA and bundle consistency |
+| `npm run test:e2e` | 29 browser tests (Playwright): editors, mixer, tutorial, project save/load, playback, offline render, WAV export, service worker install and **working with the network cut off** |
+| `npm run build` | Builds the publishable bundle into `_site/` |
+| `npm run screenshots` | Refreshes the screenshots in `docs/screenshots/` |
 
-Lokalnie testy e2e można uruchomić na zainstalowanym Chrome: `PW_CHANNEL=chrome npm run test:e2e`.
+Locally, the e2e tests can run on an installed Chrome: `PW_CHANNEL=chrome npm run test:e2e`.
 
 ## CI/CD
 
-Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) działa przy każdym pushu na `main` i w każdym pull requeście:
+The workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and on every pull request:
 
-1. **Składnia i testy jednostkowe** (Node 22).
-2. **Testy w przeglądarce** (Playwright, Chromium). Przy błędzie raport i ślady trafiają jako artefakt.
-3. **Wdrożenie na GitHub Pages**, tylko z `main` i tylko gdy oba poprzednie kroki przejdą. Skrypt `scripts/build.js` kopiuje do paczki wyłącznie pliki aplikacji i wpisuje do `sw.js` unikalną wersję cache (skrót commita), więc każde wdrożenie samo odświeża aplikację na urządzeniach, bez ręcznego podbijania numeru.
+1. **Syntax and unit tests** (Node 22).
+2. **Browser tests** (Playwright, Chromium). On failure the report and traces are uploaded as an artifact.
+3. **Deploy to GitHub Pages**, only from `main` and only when both previous jobs pass. `scripts/build.js` copies just the app files into the bundle and stamps a unique offline-cache version (the commit hash) into `sw.js`, so every deployment refreshes the app on devices without bumping a number by hand.
 
-## Struktura
+## Structure
 
-| Plik | Zawartość |
+| File | Contents |
 |---|---|
-| `index.html`, `style.css` | Szkielet i wygląd interfejsu |
-| `audio.js` | Silnik audio: instrumenty, silnik auta, graf miksera, harmonogram, render offline, WAV |
-| `state.js` | Stan projektu, walidacja, presety, cofanie, generator wzorów |
-| `ui.js` | Interfejs: oś czasu, edytory, mikser, menu, skróty |
-| `tutorial.js` | Lekcje i kontrola jakości |
-| `sw.js`, `manifest.webmanifest`, `icon-*.png` | PWA: praca offline i instalacja |
-| `tests/`, `scripts/`, `docs/` | Testy, narzędzia i zrzuty ekranu |
+| `index.html`, `style.css` | Interface skeleton and look |
+| `audio.js` | Audio engine: instruments, car engine, mixer graph, scheduler, offline render, WAV |
+| `state.js` | Project state, validation, presets, undo/redo, pattern generator |
+| `ui.js` | Interface: timeline, editors, mixer, menus, shortcuts |
+| `tutorial.js` | Lessons and the quality check |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | PWA: offline use and installation |
+| `tests/`, `scripts/`, `docs/` | Tests, tooling and screenshots |
 
-## Skróty klawiszowe
+## Keyboard shortcuts
 
-`Spacja` odtwarzaj/stop · `Ctrl/⌘+Z` cofnij · `Ctrl/⌘+Shift+Z` ponów · `R` (przytrzymaj) rozkręć silnik · `B` blow-off · `S` pisk opon · `P` strzały · `W` szept · `C` crash · `H` cowbell
+`Space` play/stop · `Ctrl/⌘+Z` undo · `Ctrl/⌘+Shift+Z` redo · `R` (hold) rev the engine · `B` blow-off · `S` tyre screech · `P` pops · `W` whisper · `C` crash · `H` cowbell
 
-## Prawa autorskie
+## Copyright
 
-Wszystkie dźwięki powstają w przeglądarce przez syntezę, więc w utworach nie ma cudzych sampli. Repozytorium nie zawiera na razie pliku licencji.
+All sounds are synthesised in the browser, so your tracks contain no third-party samples. The repository does not include a licence file yet.
