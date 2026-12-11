@@ -3,7 +3,7 @@
    Po zmianie plików podbij numer w CACHE, żeby wymusić odświeżenie. */
 const CACHE = 'phonk-studio-v2';
 const ASSETS = [
-  './', './index.html', './style.css', './audio.js', './state.js', './ui.js', './tutorial.js', './manifest.webmanifest',
+  './', './index.html', './style.css', './i18n.js', './lang-pl.js', './lang-en.js', './audio.js', './state.js', './share.js', './ui.js', './arrange.js', './editor.js', './tutorial.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
 ];
 

@@ -1,27 +1,32 @@
 'use strict';
-/* Ładuje skrypty przeglądarkowe (audio.js, state.js, tutorial.js) do izolowanego kontekstu Node
-   z atrapą localStorage, żeby testować czystą logikę bez przeglądarki. */
+/* Ładuje skrypty przeglądarkowe do izolowanego kontekstu Node z atrapą localStorage,
+   żeby testować czystą logikę (stan, słowniki, link, planowanie dźwięku) bez przeglądarki. */
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const BASE = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'state.js'];
 
-function load(files = ['audio.js', 'state.js'], { storage = {} } = {}) {
+function load(files = BASE, { storage = {} } = {}) {
   const store = { ...storage };
   const sandbox = {
-    console, structuredClone, Math, JSON, Float32Array, DataView, ArrayBuffer, Blob,
+    console, structuredClone, Math, JSON, Float32Array, Uint8Array, DataView, ArrayBuffer, Blob, TextEncoder, TextDecoder, btoa, atob,
+    CompressionStream: globalThis.CompressionStream, DecompressionStream: globalThis.DecompressionStream, setTimeout,
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
   };
   vm.createContext(sandbox);
-  const names = 'P,DEFAULT,normalize,replaceState,layout,totalBars,busGain,randomPattern,defaultPattern,emptyPattern,defaultSections,' +
-    'snap,undo,redo,hist,save,STORE,TRK,KINDS,PRESETS,noteName,hz,locate,encodeWav,peakOf,rnd,mulberry,clamp,lerp,beatOf';
-  const extra = files.includes('tutorial.js') ? ',qualityChecks,LESSONS,QC_INDEX,songSec' : '';
+  const names = 'P,DEFAULT,normalize,replaceState,layout,totalBars,busGain,randomPattern,defaultPattern,emptyPattern,defaultSections,resizePattern,' +
+    'snap,undo,redo,hist,save,STORE,TRK,KIND_KEYS,PRESETS,noteName,hz,locate,encodeWav,peakOf,rnd,mulberry,clamp,lerp,beatOf,' +
+    'SCALES,RANGE,scaleRows,snapToScale,PATTERN_BARS,patOfSec,patById,nextPatternId,secName,autoMap,autoValue,autoNeutral,AUTO_PARAMS,ENGINES,BASS_TYPES,' +
+    'V,patternDrums,bassStep,cowStep,grooveTime,scheduleAutomation,autoTarget,' +
+    'DICT,LANGS,t,tn,setLang,plural,kindName,kindInfo,trkName,ATM';
+  const extra = (files.includes('tutorial.js') ? ',qualityChecks,LESSONS,QC_INDEX,songSec,dropPat' : '') + (files.includes('share.js') ? ',encodeShare,decodeShare,shareCodeFromHash,SHARE_MAX' : '') + ',getLang:()=>LANG';
   const src = files.map(read).join('\n') + `\n;({${names}${extra}})`;
   const api = vm.runInContext(src, sandbox, { filename: 'bundle.js' });
   api.store = store;
   return api;
 }
 const plain = x => JSON.parse(JSON.stringify(x)); // usuwa różnice prototypów między kontekstami vm
-module.exports = { load, ROOT, read, plain };
+module.exports = { load, ROOT, read, plain, BASE };
