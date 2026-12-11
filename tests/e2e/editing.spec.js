@@ -270,6 +270,7 @@ test.describe('sekcje: kopiuj/wklej, kolejność, pętla, zoom', () => {
     expect(await page.evaluate(() => window.__studio.zoom)).toBeLessThan(10);
     await page.click('#zoomIn'); await expect.poll(() => page.evaluate(() => window.__studio.zoom)).toBeGreaterThan(7);
     await menu(page, 'Widok', 'Dopasuj do okna');
+    await page.waitForTimeout(300);                                         // zoom stosuje się w następnej klatce: przewinięcie ma zostać 0 także po niej
     const fit = await page.evaluate(() => { const s = document.querySelector('#arrScroll'); return [s.scrollWidth, s.clientWidth]; });
     expect(await page.evaluate(() => document.querySelector('#arrScroll').scrollLeft)).toBe(0); expect(fit[0]).toBeGreaterThan(0);
     await page.keyboard.down('Control'); for (let i = 0; i < 30; i++) await page.mouse.wheel(0, -400); await page.keyboard.up('Control');
