@@ -1,74 +1,167 @@
 'use strict';
-/* ====================================================== stan projektu */
-const KINDS = { intro: 'Intro', build: 'Build-up', drop: 'Drop', break: 'Przerwa', outro: 'Outro' };
-const KIND_INFO = {
-  intro: 'Cicho i groźnie: bieg jałowy, drone, bicie serca, szepty i dwa „gazy" na końcu.',
-  build: 'Narastanie: auto przyspiesza z przerzutkami, rośnie riser, perkusja robi rolkę. Ostatni beat zostaje pusty.',
-  drop: 'Uderzenie: gra Twój wzór (kick, clap, hi-haty, 808, cowbell). Na początku crash.',
-  break: 'Oddech: cichy silnik, pisk opon, szepty. Napięcie bez perkusji.',
-  outro: 'Auto odjeżdża z efektem Dopplera, a utwór wygasa.',
-};
-const TRK = [
-  { id: 'drums', name: 'Bębny' }, { id: 'bass', name: '808' }, { id: 'cow', name: 'Cowbell' },
-  { id: 'car', name: 'Auto' }, { id: 'atm', name: 'Klimat' },
-];
+/* ====================================================== stan projektu (v3) */
+const KIND_KEYS = ['intro', 'build', 'drop', 'break', 'outro'];
+const kindName = k => t('kind.' + k);
+const kindInfo = k => t('kindinfo.' + k);
+const TRK = [{ id: 'drums' }, { id: 'bass' }, { id: 'cow' }, { id: 'car' }, { id: 'atm' }];
+const trkName = id => t('trk.' + id);
 const arr = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const LY = (d, b, c, a, m) => ({ drums: d, bass: b, cow: c, car: a, atm: m });
 const BASE = { drums: .6, bass: .5, cow: 1.4, car: .8, atm: .25, master: .9 };
 
-function defaultPattern() {
-  const set = idx => arr(32, i => idx.includes(i) ? 1 : 0);
-  const bass = arr(32, () => null), cow = arr(32, () => null);
-  [[0, 0], [6, 0], [8, 1], [12, 0], [16, 0], [22, 0], [24, 3], [28, 1]].forEach(([s, n]) => bass[s] = n);
-  [[0, 24], [3, 24], [6, 25], [8, 24], [11, 24], [14, 27], [16, 24], [19, 24], [22, 25], [24, 22], [27, 25], [30, 24]].forEach(([s, n]) => cow[s] = n);
-  return { kick: set([0, 7, 10, 16, 19, 23, 26]), clap: set([4, 12, 20, 28]), hat: arr(32, () => 1), ohat: set([30]), bass, cow };
+/* skale (półtony od tonaci, F = 0) i zakresy edytorów */
+const SCALES = {
+  phrygian: [0, 1, 3, 5, 7, 8, 10], minor: [0, 2, 3, 5, 7, 8, 10], harmonic: [0, 2, 3, 5, 7, 8, 11],
+  dominant: [0, 1, 4, 5, 7, 8, 10], pentatonic: [0, 3, 5, 7, 10],
+};
+const RANGE = { bass: [-2, 8], cow: [22, 31] };
+const pc = n => ((n % 12) + 12) % 12;
+function scaleRows(scale, key) {                 // wiersze piano rolla: od najwyższego do najniższego
+  const [lo, hi] = RANGE[key], sc = SCALES[scale] || SCALES.phrygian, rows = [];
+  for (let n = hi; n >= lo; n--) if (sc.includes(pc(n))) rows.push(n);
+  return rows;
 }
-function emptyPattern() {
-  return { kick: arr(32, () => 0), clap: arr(32, () => 0), hat: arr(32, () => 0), ohat: arr(32, () => 0), bass: arr(32, () => null), cow: arr(32, () => null) };
+function snapToScale(n, scale, key) {
+  const rows = scaleRows(scale, key); if (rows.includes(n)) return n;
+  return rows.reduce((b, r) => (Math.abs(r - n) < Math.abs(b - n) ? r : b), rows[0]);
 }
+const PATTERN_BARS = [1, 2, 4, 8];
+
+/* wzory: każdy ma własną długość (1–8 taktów), perkusja ma głośność kroku 0..1 */
+function emptyPattern(bars = 2, id = 'A', name = id) {
+  const n = bars * 16;
+  return { id, name, bars, kick: arr(n, () => 0), clap: arr(n, () => 0), hat: arr(n, () => 0), ohat: arr(n, () => 0), bass: arr(n, () => null), cow: arr(n, () => null) };
+}
+function defaultPattern(id = 'A', name = id) {
+  const set = idx => arr(32, i => idx.includes(i) ? 1 : 0), p = emptyPattern(2, id, name);
+  p.kick = set([0, 7, 10, 16, 19, 23, 26]); p.clap = set([4, 12, 20, 28]); p.hat = arr(32, () => 1); p.ohat = set([30]);
+  [[0, 0], [6, 0], [8, 1], [12, 0], [16, 0], [22, 0], [24, 3], [28, 1]].forEach(([s, n]) => p.bass[s] = n);
+  [[0, 24], [3, 24], [6, 25], [8, 24], [11, 24], [14, 27], [16, 24], [19, 24], [22, 25], [24, 22], [27, 25], [30, 24]].forEach(([s, n]) => p.cow[s] = n);
+  return p;
+}
+function resizePattern(p, bars) {                // wydłużanie powtarza zawartość, skracanie ją ucina
+  const n = bars * 16, old = p.kick.length;
+  for (const k of ['kick', 'clap', 'hat', 'ohat', 'bass', 'cow']) { const src = p[k]; p[k] = arr(n, i => src[i % old]); }
+  p.bars = bars; return p;
+}
+const patById = (p, id) => p.patterns.find(x => x.id === id) || p.patterns[0];
+const patOfSec = (p, sec) => patById(p, sec && sec.pattern);
+function nextPatternId(p) {
+  const used = new Set(p.patterns.map(x => x.id));
+  for (const c of 'ABCDEFGHIJKL') if (!used.has(c)) return c;
+  return null;
+}
+const usedPatternIds = p => new Set(p.sections.map(s => patOfSec(p, s).id));
+
 function defaultSections() {
   return [
-    { name: 'Intro', kind: 'intro', bars: 4, layers: LY(0, 0, 0, 1, 1) },
-    { name: 'Build-up', kind: 'build', bars: 4, layers: LY(1, 0, 0, 1, 1) },
-    { name: 'Drop 1', kind: 'drop', bars: 8, layers: LY(1, 1, 1, 0, 1) },
-    { name: 'Przerwa', kind: 'break', bars: 4, layers: LY(0, 0, 1, 1, 1) },
-    { name: 'Build-up 2', kind: 'build', bars: 2, layers: LY(1, 0, 0, 1, 1) },
-    { name: 'Drop 2', kind: 'drop', bars: 8, layers: LY(1, 1, 1, 0, 1) },
-    { name: 'Outro', kind: 'outro', bars: 2, layers: LY(0, 0, 0, 1, 1) },
+    { name: null, kind: 'intro', bars: 4, pattern: 'A', layers: LY(0, 0, 0, 1, 1) },
+    { name: null, kind: 'build', bars: 4, pattern: 'A', layers: LY(1, 0, 0, 1, 1) },
+    { name: null, kind: 'drop', bars: 8, pattern: 'A', layers: LY(1, 1, 1, 0, 1) },
+    { name: null, kind: 'break', bars: 4, pattern: 'A', layers: LY(0, 0, 1, 1, 1) },
+    { name: null, kind: 'build', bars: 2, pattern: 'A', layers: LY(1, 0, 0, 1, 1) },
+    { name: null, kind: 'drop', bars: 8, pattern: 'A', layers: LY(1, 1, 1, 0, 1) },
+    { name: null, kind: 'outro', bars: 2, pattern: 'A', layers: LY(0, 0, 0, 1, 1) },
   ];
 }
+/* nazwa wyświetlana: własna albo automatyczna („Drop 1", „Drop 2" gdy jest ich kilka) */
+function secName(p, i) {
+  const s = p.sections[i]; if (s.name) return s.name;
+  const same = p.sections.filter(x => x.kind === s.kind), n = same.length;
+  return n > 1 ? `${kindName(s.kind)} ${same.indexOf(s) + 1}` : kindName(s.kind);
+}
+
 const zero5 = v => ({ drums: v, bass: v, cow: v, car: v, atm: v });
+const flatEq = () => ({ lo: 0, mid: 0, hi: 0, hp: 20, lp: 20000 });
 const DEFAULT = {
-  name: 'Bez tytułu', bpm: 140, transpose: 0, seed: 666, loop: 'song', fill: true, hatRoll: true,
+  ver: 3, name: null, bpm: 140, transpose: 0, seed: 666, loop: 'song', loopRange: null, fill: true, hatRoll: true,
+  swing: 0, humanize: 0, scale: 'phrygian', engine: 'v6', bassType: 'classic',
   mixdb: { ...zero5(0), master: 0 }, pan: zero5(0), mute: zero5(false), solo: zero5(false),
+  eq: { drums: flatEq(), bass: flatEq(), cow: flatEq(), car: flatEq(), atm: flatEq() },
   k: { bassDecay: 1.1, bassDrive: 1, bassGlide: 1, cowDelay: .55, cowVerb: .7, sc: .75, unsettle: 1, drive: 1.1 },
-  pat: defaultPattern(), sections: defaultSections(),
+  patterns: [defaultPattern('A')], sections: defaultSections(), auto: [],
 };
 const PRESETS = {
   'Dark Drift (140)': { bpm: 140, transpose: 0, seed: 666, k: {}, pattern: 'default' },
-  'Midnight Memphis (130)': { bpm: 130, transpose: 1, seed: 13, k: { cowVerb: 1.1, unsettle: 1.5, drive: 1.3, bassDecay: 1.5 }, pattern: 13 },
-  'Touge Run (150)': { bpm: 150, transpose: -3, seed: 42, k: { cowDelay: .8, sc: .9, bassDecay: .8 }, pattern: 42 },
-  'Graveyard Shift (135)': { bpm: 135, transpose: 3, seed: 7, k: { unsettle: 2, cowVerb: 1.3, bassGlide: .6 }, pattern: 7 },
+  'Midnight Memphis (130)': { bpm: 130, transpose: 1, seed: 13, k: { cowVerb: 1.1, unsettle: 1.5, drive: 1.3, bassDecay: 1.5 }, pattern: 13, bassType: 'sub' },
+  'Touge Run (150)': { bpm: 150, transpose: -3, seed: 42, k: { cowDelay: .8, sc: .9, bassDecay: .8 }, pattern: 42, engine: 'i4', bassType: 'punch', scale: 'minor' },
+  'Graveyard Shift (135)': { bpm: 135, transpose: 3, seed: 7, k: { unsettle: 2, cowVerb: 1.3, bassGlide: .6 }, pattern: 7, scale: 'harmonic' },
+  'Tokyo Highway (145)': { bpm: 145, transpose: -2, seed: 88, k: { cowVerb: .9, drive: 1.4 }, pattern: 88, engine: 'v8', bassType: 'growl', scale: 'dominant', swing: 12 },
+  'Rotary Ghost (138)': { bpm: 138, transpose: 2, seed: 404, k: { unsettle: 1.7, cowDelay: .7, bassDrive: 1.4 }, pattern: 404, engine: 'rotary', bassType: 'punch', scale: 'pentatonic', humanize: 25 },
 };
 
-/* walidacja i uzupełnianie brakujących pól (stare lub ręcznie edytowane projekty) */
-function normalize(s) {
-  const d = structuredClone(DEFAULT);
-  if (!s || typeof s !== 'object') return d;
-  const out = d;
-  for (const k of ['name', 'bpm', 'transpose', 'seed', 'loop', 'fill', 'hatRoll']) if (s[k] !== undefined) out[k] = s[k];
-  for (const k of ['mixdb', 'pan', 'mute', 'solo', 'k']) if (s[k] && typeof s[k] === 'object') Object.assign(out[k], s[k]);
-  if (s.pat && ['kick', 'clap', 'hat', 'ohat', 'bass', 'cow'].every(k => Array.isArray(s.pat[k]) && s.pat[k].length === 32)) out.pat = s.pat;
-  if (Array.isArray(s.sections) && s.sections.length && s.sections.every(x => KINDS[x.kind] && x.bars >= 1 && x.layers)) {
-    out.sections = s.sections.map(x => ({ name: String(x.name || KINDS[x.kind]).slice(0, 24), kind: x.kind, bars: Math.min(32, Math.round(x.bars)), layers: { ...LY(0, 0, 0, 0, 0), ...x.layers } }));
+/* ===================================================== automatyka */
+const AUTO_PARAMS = ['mlp', 'mhp', 'mvol', ...TRK.flatMap(x => ['vol:' + x.id, 'lp:' + x.id])];
+const autoNeutral = param => (param === 'mhp' ? 0 : 1);
+const dbToGain = db => db <= -59.9 ? 0 : Math.pow(10, db / 20);
+function autoMap(param, v) {                      // wartość 0..1 -> parametr audio
+  v = clampN(v, 0, 1, autoNeutral(param));
+  if (param === 'mlp' || param.startsWith('lp:')) return 20 * Math.pow(1000, v);       // 20 Hz … 20 kHz
+  if (param === 'mhp') return 10 * Math.pow(2000, v);                                  // 10 Hz … 20 kHz
+  return dbToGain(-60 * (1 - v));                                                      // 0 → -60 dB, 1 → 0 dB
+}
+function autoValue(pts, bar) {
+  if (!pts.length) return null;
+  if (bar <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (bar <= pts[i][0]) { const a = pts[i - 1], b = pts[i], f = b[0] === a[0] ? 1 : (bar - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * f; }
+  return pts[pts.length - 1][1];
+}
+
+const clampN = (x, a, b, d) => { x = +x; return Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
+function cleanPattern(src, id) {
+  const bars = PATTERN_BARS.includes(src.bars) ? src.bars : 2, n = bars * 16, ok = a => Array.isArray(a) && a.length === n;
+  if (!['kick', 'clap', 'hat', 'ohat', 'bass', 'cow'].every(k => ok(src[k]))) return null;
+  const vel = a => a.map(v => clampN(v, 0, 1, 0)), note = a => a.map(v => (v === null || v === undefined || !Number.isFinite(+v)) ? null : Math.round(clampN(v, -12, 40, 0)));
+  return { id, name: String(src.name || id).slice(0, 16), bars, kick: vel(src.kick), clap: vel(src.clap), hat: vel(src.hat), ohat: vel(src.ohat), bass: note(src.bass), cow: note(src.cow) };
+}
+function cleanAuto(a) {
+  if (!Array.isArray(a)) return [];
+  const out = [];
+  for (const l of a.slice(0, 8)) {
+    if (!l || !AUTO_PARAMS.includes(l.param) || !Array.isArray(l.points)) continue;
+    const pts = l.points.filter(q => Array.isArray(q) && Number.isFinite(+q[0]) && Number.isFinite(+q[1])).slice(0, 64)
+      .map(q => [clampN(q[0], 0, 512, 0), clampN(q[1], 0, 1, 0)]).sort((x, y) => x[0] - y[0]);
+    if (pts.length) out.push({ param: l.param, points: pts });
   }
+  return out;
+}
+/* walidacja i migracja (v2: pojedynczy wzór `pat`; v3: `patterns`) */
+function normalize(s) {
+  const d = structuredClone(DEFAULT), out = d;
+  if (!s || typeof s !== 'object') return d;
+  for (const k of ['name', 'bpm', 'transpose', 'seed', 'loop', 'fill', 'hatRoll', 'swing', 'humanize', 'scale', 'engine', 'bassType']) if (s[k] !== undefined) out[k] = s[k];
+  for (const k of ['mixdb', 'pan', 'mute', 'solo', 'k']) if (s[k] && typeof s[k] === 'object') Object.assign(out[k], s[k]);
+  if (s.eq && typeof s.eq === 'object') for (const tr of TRK) if (s.eq[tr.id] && typeof s.eq[tr.id] === 'object') {
+    const e = s.eq[tr.id]; out.eq[tr.id] = { lo: clampN(e.lo, -12, 12, 0), mid: clampN(e.mid, -12, 12, 0), hi: clampN(e.hi, -12, 12, 0), hp: clampN(e.hp, 20, 2000, 20), lp: clampN(e.lp, 500, 20000, 20000) };
+  }
+  let pats = null;
+  if (Array.isArray(s.patterns)) {
+    const seen = new Set(), list = [];
+    for (const q of s.patterns.slice(0, 12)) { if (!q || typeof q.id !== 'string' || seen.has(q.id)) continue; const c = cleanPattern(q, q.id); if (c) { list.push(c); seen.add(q.id); } }
+    if (list.length) pats = list;
+  } else if (s.pat && typeof s.pat === 'object') { const c = cleanPattern({ ...s.pat, bars: 2 }, 'A'); if (c) pats = [c]; }
+  if (pats) out.patterns = pats;
+  const ids = out.patterns.map(x => x.id);
+  if (Array.isArray(s.sections) && s.sections.length && s.sections.every(x => x && KIND_KEYS.includes(x.kind) && x.bars >= 1 && x.layers)) {
+    out.sections = s.sections.slice(0, 64).map(x => ({ name: x.name ? String(x.name).slice(0, 24) : null, kind: x.kind, bars: Math.min(32, Math.round(x.bars)), pattern: ids.includes(x.pattern) ? x.pattern : ids[0], layers: { ...LY(0, 0, 0, 0, 0), ...x.layers } }));
+  } else out.sections = defaultSections().map(x => ({ ...x, pattern: ids[0] }));
+  out.auto = cleanAuto(s.auto);
   out.bpm = Math.min(190, Math.max(90, +out.bpm || 140));
   out.transpose = Math.min(6, Math.max(-6, Math.round(+out.transpose || 0)));
-  if (!['song', 'section', 'off'].includes(out.loop)) out.loop = 'song';
+  out.swing = clampN(out.swing, 0, 100, 0); out.humanize = clampN(out.humanize, 0, 100, 0);
+  if (!['song', 'section', 'range', 'off'].includes(out.loop)) out.loop = 'song';
+  if (!SCALES[out.scale]) out.scale = 'phrygian';
+  if (!ENGINES[out.engine]) out.engine = 'v6';
+  if (!BASS_TYPES[out.bassType]) out.bassType = 'classic';
+  const lr = s.loopRange, tot = out.sections.reduce((a, x) => a + x.bars, 0);
+  out.loopRange = (Array.isArray(lr) && lr.length === 2 && Number.isInteger(lr[0]) && Number.isInteger(lr[1]) && lr[0] >= 0 && lr[1] > lr[0] && lr[1] <= tot) ? [lr[0], lr[1]] : null;
+  if (out.loop === 'range' && !out.loopRange) out.loop = 'song';
+  out.name = out.name ? String(out.name).slice(0, 40) : null;
+  out.ver = 3;
   return out;
 }
 
-const STORE = 'phonkStudio.v2';
+const STORE = 'phonkStudio.v2';       // klucz zachowany: normalize() migruje starsze projekty
 function loadStored() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
 const P = normalize(loadStored());
 function replaceState(n) { const f = normalize(n); for (const k of Object.keys(P)) delete P[k]; Object.assign(P, structuredClone(f)); }
@@ -90,22 +183,30 @@ const totalBars = p => p.sections.reduce((a, s) => a + s.bars, 0);
 function busGain(p, n) {
   const db = p.mixdb[n], g = db <= -47.9 ? 0 : BASE[n] * Math.pow(10, db / 20);
   if (n === 'master') return g;
-  const anySolo = TRK.some(t => p.solo[t.id]);
+  const anySolo = TRK.some(x => p.solo[x.id]);
   return (p.mute[n] || (anySolo && !p.solo[n])) ? 0 : g;
 }
 
-/* losowy wzór (skala frygijska, nacisk na prymę i półton) */
-function randomPattern(seed) {
-  const r = mulberry(seed), pick = a => a[Math.floor(r() * a.length)], pt = emptyPattern();
-  pt.hat = arr(32, () => 1);
-  for (let b = 0; b < 2; b++) {
-    const o = b * 16; pt.kick[o] = 1;
+/* ===================================================== generator wzorów */
+function randomPattern(seed, scale = 'phrygian', bars = 2, id = 'A', name = id) {
+  const r = mulberry(seed), pick = a => a[Math.floor(r() * a.length)], pt = emptyPattern(bars, id, name);
+  const weighted = (rows, sc) => rows.flatMap(n => Array(pc(n) === 0 ? 3 : pc(n) === sc[1] ? 2 : 1).fill(n));
+  const sc = SCALES[scale] || SCALES.phrygian, bassPool = weighted(scaleRows(scale, 'bass'), sc), cowPool = weighted(scaleRows(scale, 'cow'), sc);
+  pt.hat = arr(bars * 16, () => 1);
+  for (let b = 0; b < bars; b++) {
+    const o = b * 16;
+    if (b >= 2) {                                  // dalsze takty: powtórka taktu o dwa wcześniejszego z drobną zmianą
+      for (const k of ['kick', 'clap', 'ohat', 'bass', 'cow']) for (let i = 0; i < 16; i++) pt[k][o + i] = pt[k][o - 32 + i];
+      if (r() < .5) { const s = pick([3, 6, 7, 10, 11, 14]); pt.kick[o + s] = pt.kick[o + s] ? 0 : 1; }
+      continue;
+    }
+    pt.kick[o] = 1;
     const pool = [3, 6, 7, 10, 11, 14]; for (let i = 0; i < 2 + (r() < .5 ? 1 : 0); i++) pt.kick[o + pick(pool)] = 1;
     pt.clap[o + 4] = pt.clap[o + 12] = 1;
     if (r() < .6) pt.ohat[o + pick([6, 14])] = 1;
-    const spots = [0, ...[3, 6, 8, 10, 12, 14].filter(() => r() < .45)], W = [0, 0, 0, 1, 1, 3, 3, -2, 8];
-    spots.forEach((s, i) => pt.bass[o + s] = i === 0 ? 0 : pick(W));
-    [0, 3, 6, 8, 11, 14].filter((s, i) => i === 0 || r() < .85).forEach(s => pt.cow[o + s] = pick([24, 24, 24, 25, 25, 27, 22, 29]));
+    const spots = [0, ...[3, 6, 8, 10, 12, 14].filter(() => r() < .45)];
+    spots.forEach((s, i) => pt.bass[o + s] = i === 0 ? 0 : pick(bassPool));
+    [0, 3, 6, 8, 11, 14].filter((s, i) => i === 0 || r() < .85).forEach(s => pt.cow[o + s] = pick(cowPool));
   }
   return pt;
 }

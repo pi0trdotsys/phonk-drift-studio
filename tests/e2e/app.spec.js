@@ -5,7 +5,7 @@ const { openApp, shortProject } = require('./helpers');
 test('ładuje się bez błędów i pokazuje układ DAW', async ({ page }) => {
   const errors = await openApp(page);
   await expect(page).toHaveTitle('Phonk Drift Studio');
-  await expect(page.locator('.menus .mn')).toHaveCount(4);
+  await expect(page.locator('.menus .mn')).toHaveCount(5);
   await expect(page.locator('.ah-trk')).toHaveCount(5);
   await expect(page.locator('.sec')).toHaveCount(7);
   await expect(page.locator('.strip')).toHaveCount(6);           // 5 ścieżek + master
@@ -17,13 +17,13 @@ test('ładuje się bez błędów i pokazuje układ DAW', async ({ page }) => {
 test('sekwencer: malowanie kroków i cofanie (Ctrl+Z)', async ({ page }) => {
   await openApp(page);
   const cell = page.locator('.sq-c[data-k="kick"][data-i="1"]');
-  expect(await page.evaluate(() => window.__studio.P.pat.kick[1])).toBe(0);
+  expect(await page.evaluate(() => window.__studio.P.patterns[0].kick[1])).toBe(0);
   await cell.click();
   await expect(cell).toHaveClass(/on/);
-  expect(await page.evaluate(() => window.__studio.P.pat.kick[1])).toBe(1);
+  expect(await page.evaluate(() => window.__studio.P.patterns[0].kick[1])).toBe(1);
   await page.keyboard.press('Control+z');
   await expect(cell).not.toHaveClass(/on/);
-  expect(await page.evaluate(() => window.__studio.P.pat.kick[1])).toBe(0);
+  expect(await page.evaluate(() => window.__studio.P.patterns[0].kick[1])).toBe(0);
 });
 
 test('piano roll: klik dodaje i usuwa nutę basu', async ({ page }) => {
@@ -32,11 +32,11 @@ test('piano roll: klik dodaje i usuwa nutę basu', async ({ page }) => {
   const cv = page.locator('.pr-grid canvas'); await expect(cv).toBeVisible();
   const box = await cv.boundingBox();
   const at = { x: box.width * (2.5 / 32), y: 11 };               // krok 3, najwyższy wiersz (C#)
-  expect(await page.evaluate(() => window.__studio.P.pat.bass[2])).toBeNull();
+  expect(await page.evaluate(() => window.__studio.P.patterns[0].bass[2])).toBeNull();
   await cv.click({ position: at });
-  expect(await page.evaluate(() => window.__studio.P.pat.bass[2])).toBe(8);
+  expect(await page.evaluate(() => window.__studio.P.patterns[0].bass[2])).toBe(8);
   await cv.click({ position: at });
-  expect(await page.evaluate(() => window.__studio.P.pat.bass[2])).toBeNull();
+  expect(await page.evaluate(() => window.__studio.P.patterns[0].bass[2])).toBeNull();
 });
 
 test('transport: zmiana tempa i tonacji jest zapamiętana po odświeżeniu', async ({ page }) => {
@@ -104,9 +104,9 @@ test('preset i losowanie wzoru zmieniają projekt', async ({ page }) => {
   await openApp(page);
   await page.locator('.bi', { hasText: 'Touge Run' }).click();
   expect(await page.evaluate(() => [window.__studio.P.bpm, window.__studio.P.transpose])).toEqual([150, -3]);
-  const before = await page.evaluate(() => JSON.stringify(window.__studio.P.pat));
+  const before = await page.evaluate(() => JSON.stringify(window.__studio.P.patterns));
   await page.locator('.bi', { hasText: 'Losuj wzór' }).click();
-  expect(await page.evaluate(() => JSON.stringify(window.__studio.P.pat))).not.toBe(before);
+  expect(await page.evaluate(() => JSON.stringify(window.__studio.P.patterns))).not.toBe(before);
 });
 
 test('zapis i otwieranie projektu z pliku', async ({ page }) => {
@@ -178,7 +178,7 @@ test.describe('dźwięk', () => {
     await page.click('.tab[data-tab="eng"]');
     const pad = page.locator('#pad-rev'); const box = await pad.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
-    const rpm = () => page.evaluate(() => window.__studio.G.engines.length ? Math.max(...window.__studio.G.engines.map(e => e.cs.offset.value * 20)) : 0);
+    const rpm = () => page.evaluate(() => window.__studio.G.engines.length ? Math.max(...window.__studio.G.engines.map(e => e.cs.offset.value * e.div)) : 0);
     await expect.poll(rpm, { timeout: 8000 }).toBeGreaterThan(3000);
     await page.mouse.up();
     await expect.poll(rpm, { timeout: 8000 }).toBeLessThan(2000);

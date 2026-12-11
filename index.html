@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#17181a">
-<meta name="description" content="Studio do tworzenia phonk driftu w przeglądarce.">
+<meta name="description" content="Phonk Drift Studio: a browser DAW for phonk drift tracks. Works offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,44 +21,45 @@
   <header class="menubar">
     <div class="brand" id="brand"></div>
     <nav class="menus" id="menus" aria-label="Menu"></nav>
-    <input id="projName" class="projname" aria-label="Nazwa projektu" maxlength="40" spellcheck="false">
+    <input id="projName" class="projname" data-i18n-label="proj.name" maxlength="40" spellcheck="false">
     <div class="mb-right" id="audioInfo"></div>
   </header>
 
   <div class="transport">
     <div class="tgrp">
-      <button class="tbtn" id="btnStop" data-tip="Stop (Spacja)" aria-label="Stop"></button>
-      <button class="tbtn play" id="btnPlay" data-tip="Odtwarzaj od początku (Spacja)" aria-label="Odtwarzaj"></button>
-      <select id="loop" data-tip="Tryb pętli: cały utwór, wybrana sekcja albo bez pętli" aria-label="Tryb pętli">
-        <option value="song">Pętla: utwór</option><option value="section">Pętla: sekcja</option><option value="off">Bez pętli</option>
+      <button class="tbtn" id="btnStop" data-i18n-tip="tip.stop" data-i18n-label="tip.stopl"></button>
+      <button class="tbtn play" id="btnPlay" data-tip="" aria-label="Play" aria-pressed="false"></button>
+      <select id="loop" data-i18n-tip="tip.loop" data-i18n-label="lbl.loop">
+        <option value="song"></option><option value="section"></option><option value="range"></option><option value="off"></option>
       </select>
     </div>
     <div class="tgrp">
-      <div class="lcdbox"><span class="lcdl">TAKT</span><div class="lcd" id="tBars" data-tip="Pozycja: takt . uderzenie . szesnastka">001.1.01</div></div>
-      <div class="lcdbox"><span class="lcdl">CZAS</span><div class="lcd sm" id="tClock" data-tip="Czas od początku utworu" style="min-width:92px">00:00.0</div></div>
+      <div class="lcdbox"><span class="lcdl" data-i18n="lbl.bar"></span><div class="lcd" id="tBars" data-i18n-tip="tip.pos">001.1.01</div></div>
+      <div class="lcdbox"><span class="lcdl" data-i18n="lbl.time"></span><div class="lcd sm" id="tClock" data-i18n-tip="tip.time" style="min-width:92px">00:00.0</div></div>
     </div>
     <div class="tgrp" id="tempoGrp">
-      <div class="lcdbox"><span class="lcdl">TEMPO</span><input class="lcd inp" id="bpm" type="number" min="90" max="190" step="1" data-tip="Tempo w BPM. Phonk drift: 130–150" aria-label="Tempo BPM"></div>
-      <div class="lcdbox"><span class="lcdl">TONACJA</span><select class="lcd sel" id="key" data-tip="Tonacja molowa. Przesuwa bas, cowbell i drone" aria-label="Tonacja"></select></div>
+      <div class="lcdbox"><span class="lcdl" data-i18n="lbl.tempo"></span><input class="lcd inp" id="bpm" type="number" min="90" max="190" step="1" data-i18n-tip="tip.tempo" data-i18n-label="lbl.bpm"></div>
+      <div class="lcdbox"><span class="lcdl" data-i18n="lbl.key"></span><select class="lcd sel" id="key" data-i18n-tip="tip.key" data-i18n-label="lbl.keyl"></select></div>
     </div>
     <div class="tgrp">
-      <div class="lcdbox"><span class="lcdl">SEKCJA</span><div class="lcd txt" id="tSec" data-tip="Aktualnie grana sekcja">—</div></div>
+      <div class="lcdbox"><span class="lcdl" data-i18n="lbl.section"></span><div class="lcd txt" id="tSec" data-i18n-tip="tip.cursec">—</div></div>
     </div>
     <div class="tgrp grow"></div>
     <div class="tgrp last">
-      <div class="mmeter"><canvas id="mMeter" width="150" height="24" data-tip="Poziom wyjściowy (master)"></canvas><span class="lcdl">WYJŚCIE</span></div>
-      <button class="btn primary" id="btnExport" data-tip="Renderuje cały utwór do pliku WAV (normalizacja do -1 dBFS)">Eksport WAV</button>
+      <div class="mmeter"><canvas id="mMeter" width="150" height="24" data-i18n-tip="tip.mmeter" role="img" data-i18n-label="tip.mmeter"></canvas><span class="lcdl" data-i18n="lbl.out"></span></div>
+      <button class="btn primary" id="btnExport" data-i18n-tip="tip.export" data-i18n="btn.export"></button>
     </div>
   </div>
 
   <div class="workspace">
-    <aside class="browser" id="browser" aria-label="Biblioteka"></aside>
+    <aside class="browser" id="browser" data-i18n-label="lbl.library"></aside>
     <main class="center">
       <section class="arr panel" id="arrPanel">
-        <div class="ph">Aranżacja<span class="sp"></span>
-          <button class="btn sm" id="btnAddSec" data-tip="Dodaje nową sekcję na końcu utworu">+ Sekcja</button>
-          <button class="btn sm" id="zoomOut" data-tip="Oddal oś czasu" aria-label="Oddal">−</button>
-          <button class="btn sm" id="zoomIn" data-tip="Przybliż oś czasu" aria-label="Przybliż">+</button>
+        <div class="ph"><span data-i18n="arr.title"></span><span class="sp"></span>
+          <button class="btn sm" id="btnAddAuto" data-i18n-tip="tip.addauto" data-i18n="btn.addauto"></button>
+          <button class="btn sm" id="btnAddSec" data-i18n-tip="tip.addsec" data-i18n="btn.addsec"></button>
+          <button class="btn sm" id="zoomOut" data-i18n-tip="tip.zoomout" data-i18n-label="tip.zoomout">−</button>
+          <button class="btn sm" id="zoomIn" data-i18n-tip="tip.zoomin" data-i18n-label="tip.zoomin">+</button>
         </div>
         <div class="arr-wrap">
           <div class="arr-heads" id="arrHeads"></div>
@@ -70,23 +71,30 @@
           <div class="tabs" id="tabs" role="tablist"></div>
           <div class="pane" id="pane"></div>
         </div>
-        <div class="mixer" id="mixer" aria-label="Mikser"></div>
+        <div class="mixer" id="mixer" data-i18n-label="lbl.mixer" role="group"></div>
       </section>
     </main>
   </div>
 
-  <footer class="statusbar"><span id="tip">Najedź na element, aby zobaczyć opis.</span><span class="sp"></span><span id="msg"></span></footer>
+  <footer class="statusbar"><span id="tip"></span><span class="sp"></span><span id="msg" role="status"></span></footer>
+<div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
 </div>
 
 <div id="spot" class="spot" hidden></div>
 <aside id="tut" class="tut" hidden aria-live="polite"></aside>
 <dialog id="dlg"></dialog>
-<div id="busy" class="busy" hidden><div>Renderuję utwór…</div></div>
+<div id="busy" class="busy" hidden role="alertdialog" aria-modal="true" aria-labelledby="busyLabel"><div class="busybox"><div id="busyLabel"></div><progress id="busyBar" max="1" value="0"></progress><div class="busyrow"><span id="busyPct">0%</span><button class="btn" id="busyCancel" data-i18n="dlg.cancel"></button></div></div></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
+<script src="i18n.js"></script>
+<script src="lang-pl.js"></script>
+<script src="lang-en.js"></script>
 <script src="audio.js"></script>
 <script src="state.js"></script>
+<script src="share.js"></script>
 <script src="ui.js"></script>
+<script src="arrange.js"></script>
+<script src="editor.js"></script>
 <script src="tutorial.js"></script>
 <script>initUI(); initTutorial();</script>
 </body>

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 
 const root = path.resolve(__dirname, '..');
 let bad = 0;
-for (const f of ['audio.js', 'state.js', 'ui.js', 'tutorial.js', 'sw.js']) {
+for (const f of require('./files.js').filter(f => f.endsWith('.js'))) {
   const r = spawnSync(process.execPath, ['--check', path.join(root, f)], { encoding: 'utf8' });
   if (r.status !== 0) { bad++; console.error(`✗ ${f}\n${r.stderr}`); } else console.log(`✓ ${f}`);
 }

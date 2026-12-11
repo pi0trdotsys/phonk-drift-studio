@@ -6,29 +6,33 @@
 
 A browser studio for making **phonk drift**: heavy 808 bass, a cowbell melody and the sound of an accelerating sports car. It is built on the **Web Audio API**, with no server, no libraries and no ready-made samples. Every sound is synthesised on the fly. The app is a PWA, so after the first visit it works **offline**, including when installed on a phone.
 
-> The interface is in Polish. The tutorial, tooltips and screenshots below are in Polish too.
+The interface comes in **English and Polish** (switch it in *View → Language*; the first visit follows your browser language), in a **dark and a light theme**, and it works with a mouse, a keyboard and touch.
 
 **Live demo: https://pi0trdotsys.github.io/phonk-drift-studio/**
 
-![Main view: timeline, sequencer and mixer during playback](docs/screenshots/01-przeglad.png)
+![Main view: timeline with an automation lane, loop range, sequencer and mixer during playback](docs/screenshots/en/01-overview.png)
 
 ## Features
 
-- **Timeline arrangement.** Five tracks (drums, 808, cowbell, car, atmosphere) and sections: intro, build-up, drop, break, outro. Click a clip to toggle a layer, drag a section's edge to resize it.
-- **Editors.** A drum step sequencer (2 bars of 16 steps) and piano rolls for the 808 bass and the cowbell, locked to the Phrygian scale.
+- **Timeline arrangement.** Five tracks (drums, 808, cowbell, car, atmosphere) and sections: intro, build-up, drop, break, outro. Click a clip to toggle a layer. Drag a section to reorder it (touch: press and hold first), drag its edge to resize it. Copy, paste and duplicate sections, zoom with Ctrl/⌘ + wheel or a two-finger pinch.
+- **Loop markers.** Drag across the ruler to set a loop range, drag its handles to adjust, click the ruler to start playing from that bar.
+- **Patterns.** Several patterns (A, B, …) of 1, 2, 4 or 8 bars, assigned per section, so a drop can have its own variation. Per-step velocity, swing and humanisation.
+- **Editors.** A drum step sequencer and piano rolls for the 808 and the cowbell, with a choice of scales (Phrygian, minor, harmonic minor, dominant, pentatonic). Changing the scale snaps existing notes to it.
+- **Automation lanes.** Draw filter sweeps and volume moves over the whole song: master low-pass and high-pass, master volume, and per-track volume and low-pass.
+- **Sound.** Per-track EQ (high-pass, three bands, low-pass), four 808 types (classic, sub, punch, growl), five engine types (inline-4, V6, V8, V12, rotary) and 6 presets.
 - **Car engine.** A synthesised engine with a tachometer, turbo, blow-off, exhaust pops and tyre screech. The REV pad lets you rev it live.
 - **Mixer.** dB faders, pan, mute/solo, level meters, and a master bus with saturation and sidechain ducking.
-- **Tutorial.** 11 interactive lessons that highlight the relevant part of the interface and can perform the step for you, plus a **quality check** (16 genre rules) run against your project.
-- **WAV export** (16-bit stereo, normalised to -1 dBFS). Save and load projects as `.phonk.json`, undo/redo, 4 presets.
+- **Sharing and export.** *File → Copy project link* puts the whole project in the URL (no server involved). *Export WAV* (16-bit stereo, normalised to -1 dBFS) shows a progress bar and can be cancelled. Projects also save and load as `.phonk.json`. Undo/redo throughout.
+- **Tutorial.** 12 interactive lessons that highlight the relevant part of the interface and can perform the step for you, plus a **quality check** (16 genre rules) run against your project.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/02-piano-roll.png" alt="808 bass piano roll"><br><sub><b>Piano roll</b>: 808 bass in the Phrygian scale</sub></td>
-    <td width="50%"><img src="docs/screenshots/03-silnik.png" alt="Tachometer and engine effect pads"><br><sub><b>Engine</b>: tachometer and pads (REV held down)</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/02-piano-roll.png" alt="808 bass piano roll"><br><sub><b>Piano roll</b>: 808 bass in the Phrygian scale</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/03-eq.png" alt="Per-track EQ"><br><sub><b>EQ</b>: a five-control EQ on every track</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/04-brzmienie.png" alt="Sound design knobs"><br><sub><b>Sound</b>: bass, cowbell and character knobs</sub></td>
-    <td width="50%"><img src="docs/screenshots/05-samouczek.png" alt="Tutorial highlighting the sequencer"><br><sub><b>Tutorial</b>: a lesson with the element highlighted</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/04-engine.png" alt="Tachometer and engine effect pads"><br><sub><b>Engine</b>: tachometer and pads (REV held down)</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/05-tutorial.png" alt="Tutorial highlighting the sequencer"><br><sub><b>Tutorial</b>: a lesson with the element highlighted</sub></td>
   </tr>
 </table>
 
@@ -36,15 +40,21 @@ A browser studio for making **phonk drift**: heavy 808 bass, a cowbell melody an
 
 The last tutorial lesson checks your project against genre conventions (tempo 130–150 BPM, clap on beats 2 and 4, bass starting on the root, note counts, sidechain, headroom and more) and tells you what to fix.
 
-![Quality check with one failing rule](docs/screenshots/06-kontrola-jakosci.png)
+![Quality check with one failing rule](docs/screenshots/en/06-quality-check.png)
 
-### Phone
+### Light theme and phone
 
-On narrow screens the layout collapses to a single column, and the timeline and mixer scroll horizontally.
+*View → Theme* offers dark, light or "follow the system". On a touch screen the controls grow to at least 44 px, painting steps snaps to the nearest cell under your finger, and the timeline scrolls and pinch-zooms.
 
-<img src="docs/screenshots/07-telefon.png" alt="Phone layout" width="320">
+<img src="docs/screenshots/en/07-light-theme.png" alt="Light theme" width="560"> <img src="docs/screenshots/en/08-phone.png" alt="Phone layout" width="200">
 
-*All screenshots are generated by `npm run screenshots` (a real browser, with playback running).*
+*All screenshots are generated by `npm run screenshots` (a real browser, with playback running), in English and Polish.*
+
+## Accessibility
+
+- **Keyboard:** the step sequencer is a grid you move around with the arrow keys (`Space`/`Enter` toggles a step, `V` toggles velocity mode). The piano roll has a keyboard cursor, sections and automation points can be moved with the keyboard (`Alt+←/→`, arrows), and a live region announces what changed for screen readers.
+- **Contrast:** colours are design tokens checked by a unit test against WCAG AA in both themes, and the pages are scanned with axe in the browser tests (dark and light, English and Polish).
+- **Focus** is always visible, and `Space` does not start playback while a button has keyboard focus.
 
 ## Install as an app (offline)
 
@@ -77,10 +87,10 @@ npm test                          # syntax + unit + e2e
 | Command | What it does |
 |---|---|
 | `npm run check` | Checks script syntax and manifest validity |
-| `npm run test:unit` | 31 unit tests (`node:test`): project state, validation, undo/redo, mixing, pattern generator, quality check, WAV encoding, PWA and bundle consistency |
-| `npm run test:e2e` | 29 browser tests (Playwright): editors, mixer, tutorial, project save/load, playback, offline render, WAV export, service worker install and **working with the network cut off** |
+| `npm run test:unit` | 73 unit tests (`node:test`): project state and v2 → v3 migration, validation, patterns and scales, automation, undo/redo, share-link encoding, i18n dictionaries (both languages complete, plurals), colour contrast of both themes, quality check, WAV encoding, PWA and bundle consistency |
+| `npm run test:e2e` | 79 browser tests (Playwright): editors, keyboard use, mixer, tutorial, language and theme switching, axe accessibility scans, touch and pinch, section copy/paste/drag, loop range, zoom, automation (also measured in an offline render), EQ, share links, export progress and cancel, project save/load, playback, WAV export, service worker install and **working with the network cut off** |
 | `npm run build` | Builds the publishable bundle into `_site/` |
-| `npm run screenshots` | Refreshes the screenshots in `docs/screenshots/` |
+| `npm run screenshots` | Refreshes the screenshots in `docs/screenshots/{en,pl}/` |
 
 Locally, the e2e tests can run on an installed Chrome: `PW_CHANNEL=chrome npm run test:e2e`.
 
@@ -96,17 +106,21 @@ The workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on ever
 
 | File | Contents |
 |---|---|
-| `index.html`, `style.css` | Interface skeleton and look |
-| `audio.js` | Audio engine: instruments, car engine, mixer graph, scheduler, offline render, WAV |
-| `state.js` | Project state, validation, presets, undo/redo, pattern generator |
-| `ui.js` | Interface: timeline, editors, mixer, menus, shortcuts |
+| `index.html`, `style.css` | Interface skeleton, look and the two themes |
+| `i18n.js`, `lang-en.js`, `lang-pl.js` | Translation layer and the two dictionaries |
+| `audio.js` | Audio engine: instruments, engines, EQ and automation graph, scheduler, offline render with progress, WAV |
+| `state.js` | Project model (patterns, automation, scales), validation, migration, presets, undo/redo, pattern generator |
+| `share.js` | Project ⇄ link encoding (deflate + base64url) |
+| `ui.js` | Shell: transport, menus, mixer, export, shortcuts, themes |
+| `arrange.js` | Timeline: sections, drag, loop range, zoom, automation lanes |
+| `editor.js` | Sequencer, piano roll, sound, EQ and engine panels |
 | `tutorial.js` | Lessons and the quality check |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | PWA: offline use and installation |
 | `tests/`, `scripts/`, `docs/` | Tests, tooling and screenshots |
 
 ## Keyboard shortcuts
 
-`Space` play/stop · `Ctrl/⌘+Z` undo · `Ctrl/⌘+Shift+Z` redo · `R` (hold) rev the engine · `B` blow-off · `S` tyre screech · `P` pops · `W` whisper · `C` crash · `H` cowbell
+`Space` play/stop · `Ctrl/⌘+Z` undo · `Ctrl/⌘+Shift+Z` redo · `Ctrl/⌘+C` / `V` / `D` copy, paste, duplicate the selected section · `Delete` remove it · `Alt+←/→` move it · `V` step-velocity mode · `R` (hold) rev the engine · `B` blow-off · `S` tyre screech · `P` pops · `W` whisper · `C` crash · `H` cowbell
 
 ## Copyright
 

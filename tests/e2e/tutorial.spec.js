@@ -5,7 +5,7 @@ const { openApp } = require('./helpers');
 test('samouczek otwiera się przy pierwszej wizycie i nie wraca po zamknięciu', async ({ page }) => {
   await openApp(page, { tutorial: true });
   await expect(page.locator('#tut')).toBeVisible();
-  await expect(page.locator('#tut .th')).toContainText('Lekcja 1 z 11');
+  await expect(page.locator('#tut .th')).toContainText('Lekcja 1 z 12');
   await page.keyboard.press('Escape');
   await expect(page.locator('#tut')).toBeHidden();
   await page.reload(); await page.waitForFunction(() => window.__studio && document.querySelector('.clip'));
@@ -16,9 +16,9 @@ test('samouczek otwiera się przy pierwszej wizycie i nie wraca po zamknięciu',
 test('samouczek: Dalej/Wstecz, podświetlenie i przełączanie zakładek', async ({ page }) => {
   await openApp(page);
   await page.evaluate(() => window.__tut.start(0));
-  await page.click('#tutNext'); await expect(page.locator('#tut .th')).toContainText('Lekcja 2 z 11');
+  await page.click('#tutNext'); await expect(page.locator('#tut .th')).toContainText('Lekcja 2 z 12');
   await expect(page.locator('#spot')).toBeVisible();
-  await page.click('#tutPrev'); await expect(page.locator('#tut .th')).toContainText('Lekcja 1 z 11');
+  await page.click('#tutPrev'); await expect(page.locator('#tut .th')).toContainText('Lekcja 1 z 12');
   await expect(page.locator('#tutPrev')).toBeDisabled();
   await page.evaluate(() => window.__tut.start(4));              // Bas 808
   await expect(page.locator('.tab[data-tab="bass"]')).toHaveClass(/on/);
@@ -39,7 +39,7 @@ test('samouczek: „Zrób to za mnie" wykonuje krok i oznacza lekcję jako zrobi
 
 test('samouczek: lekcja o perkusji wstawia wzór i zalicza się sama', async ({ page }) => {
   await openApp(page);
-  await page.evaluate(() => { window.__studio.P.pat.kick.fill(0); window.__studio.P.pat.clap.fill(0); });
+  await page.evaluate(() => { const p = window.__studio.P.patterns[0]; p.kick.fill(0); p.clap.fill(0); });
   await page.evaluate(() => window.__tut.start(3));
   await expect(page.locator('#tut .th .done')).toHaveCount(0);
   await page.click('#tutAct');
@@ -49,7 +49,7 @@ test('samouczek: lekcja o perkusji wstawia wzór i zalicza się sama', async ({ 
 
 test('kontrola jakości: 16 sprawdzeń, psuje się i naprawia razem z projektem', async ({ page }) => {
   await openApp(page);
-  await page.evaluate(() => window.__tut.start(10));
+  await page.evaluate(() => window.__tut.start(11));
   await expect(page.locator('#tut .qc li')).toHaveCount(16);
   await expect(page.locator('#tut .qcsum')).toContainText('Wszystko gra');
   await page.evaluate(() => { window.__studio.P.bpm = 100; window.__studio.P.k.sc = 0; });
@@ -63,7 +63,7 @@ test('samouczek: Zakończ zamyka okno, a menu Pomoc otwiera go ponownie', async 
   await page.click('.mn > button:has-text("Pomoc")');
   await page.locator('.dd button', { hasText: 'Samouczek' }).click();
   await expect(page.locator('#tut')).toBeVisible();
-  await page.evaluate(() => window.__tut.start(10));
+  await page.evaluate(() => window.__tut.start(11));
   await page.click('#tutNext');
   await expect(page.locator('#tut')).toBeHidden();
 });
