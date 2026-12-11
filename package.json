@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Phonk Drift Studio: przeglądarkowe studio do tworzenia phonk driftu (PWA, offline)",
+  "license": "MIT",
   "scripts": {
     "start": "node tests/serve.js",
     "check": "node scripts/check-syntax.js",

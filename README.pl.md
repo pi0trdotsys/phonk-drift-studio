@@ -108,4 +108,8 @@ Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) działa przy ka�
 
 ## Prawa autorskie
 
-Wszystkie dźwięki powstają w przeglądarce przez syntezę, więc w utworach nie ma cudzych sampli. Repozytorium nie zawiera na razie pliku licencji.
+Wszystkie dźwięki powstają w przeglądarce przez syntezę, więc w utworach nie ma cudzych sampli.
+
+## Licencja
+
+[MIT](LICENSE) © 2026 Piotr Rosiński

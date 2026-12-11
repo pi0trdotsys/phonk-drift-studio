@@ -110,4 +110,8 @@ The workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on ever
 
 ## Copyright
 
-All sounds are synthesised in the browser, so your tracks contain no third-party samples. The repository does not include a licence file yet.
+All sounds are synthesised in the browser, so your tracks contain no third-party samples.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Piotr Rosiński
