@@ -1,6 +1,7 @@
 'use strict';
 /* ================================================================ edytor */
-const TAB_IDS = ['seq', 'bass', 'cow', 'sound', 'eq', 'eng', 'sec'];
+const TAB_IDS = ['seq', 'carfx', 'bass', 'cow', 'lead', 'keys', 'vox', 'sound', 'eq', 'eng', 'sec'];
+const ROLL_ROOT = { bass: 0, cow: 24, lead: 24, keys: 12, vox: 24 };
 let roll = null, velMode = false, page = 0;
 const VEL_STEPS = [1, .65, .35];
 
@@ -22,7 +23,7 @@ function renderEditor() {
     tabs.appendChild(b);
   });
   const pane = $('#pane'); pane.innerHTML = ''; roll = null; seqCols = []; lastCol = -1; pane.setAttribute('role', 'tabpanel');
-  ({ seq: paneSeq, bass: p => paneRoll(p, 'bass'), cow: p => paneRoll(p, 'cow'), sound: paneSound, eq: paneEq, eng: paneEngine, sec: paneSection })[tab](pane);
+  ({ seq: p => paneGrid(p, DRUM_ROWS, 'drum'), carfx: p => paneGrid(p, CARFX_ROWS, 'cfx'), bass: p => paneRoll(p, 'bass'), cow: p => paneRoll(p, 'cow'), lead: p => paneRoll(p, 'lead'), keys: p => paneRoll(p, 'keys'), vox: p => paneRoll(p, 'vox'), sound: paneSound, eq: paneEq, eng: paneEngine, sec: paneSection })[tab](pane);
   if (lastCur) { lastCol = -1; setPos(lastCur); }
 }
 
@@ -64,15 +65,20 @@ function patBar(pat, withScale) {
   return bar;
 }
 function setScale(sc) {
-  mutate(() => { P.scale = sc; P.patterns.forEach(p => ['bass', 'cow'].forEach(k => { p[k] = p[k].map(n => (n === null ? null : snapToScale(n, sc, k))); })); });
+  mutate(() => { P.scale = sc; P.patterns.forEach(p => NOTE_KEYS.forEach(k => { p[k] = p[k].map(n => (n === null ? null : snapToScale(n, sc, k))); })); });
   refreshAll(); flash(t('msg.scale', { name: t('scale.' + sc) }));
 }
 
 /* --- sekwencer perkusji */
-const DR = ['kick', 'clap', 'hat', 'ohat'];
-function auditionDrum(k, v = 1) { ensureAudio(); const tt = AC.currentTime + .02; if (k === 'kick') V.kick(G, tt, v); else if (k === 'clap') V.clap(G, tt, .75 * v); else V.hat(G, tt, v, k === 'ohat'); }
-function paneSeq(pane) {
-  const pat = curPat(), ps = pageStart(), n = pageLen(pat);
+const AUDITION = {
+  kick: (tt, v) => V.kick(G, tt, v), snare: (tt, v) => V.snare(G, tt, .85 * v), clap: (tt, v) => V.clap(G, tt, .75 * v), hat: (tt, v) => V.hat(G, tt, v, false), ohat: (tt, v) => V.hat(G, tt, v, true),
+  rim: (tt, v) => V.rim(G, tt, v), shaker: (tt, v) => V.shaker(G, tt, v, 0, true), perc: (tt, v) => V.perc(G, tt, v),
+  blow: (tt, v) => V.blow(G, tt, v), burble: (tt, v) => V.burble(G, tt, v), chirp: (tt, v) => V.chirp(G, tt, v), shift: (tt, v) => V.shift(G, tt, v),
+};
+function auditionDrum(k, v = 1) { ensureAudio(); if (AUDITION[k]) AUDITION[k](AC.currentTime + .02, v); }
+/* siatka kroków: perkusja (rzędy DRUM_ROWS) i efekty auta (CARFX_ROWS); prefix wybiera nazwy rzędów w słowniku */
+function paneGrid(pane, DR, prefix) {
+  const pat = curPat(), ps = pageStart(), n = pageLen(pat), rowName = k => t(prefix + '.' + k);
   pane.appendChild(patBar(pat, false));
   const main = el('div', 'sq-main'), wrap = el('div', 'sq'); wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', t('seq.aria'));
   wrap.style.setProperty('--n', n);
@@ -82,7 +88,7 @@ function paneSeq(pane) {
   rl.appendChild(rg); wrap.appendChild(rl);
   const grids = {}; let focus = { r: 0, c: 0 };
   DR.forEach((k, r) => {
-    const nm = t('drum.' + k), row = el('div', 'sq-row'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', nm); row.innerHTML = `<div class="sq-l">${esc(nm)}</div>`;
+    const nm = rowName(k), row = el('div', 'sq-row'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', nm); row.innerHTML = `<div class="sq-l">${esc(nm)}</div>`;
     const g = el('div', 'sq-grid'); g.style.setProperty('--n', n); grids[k] = g;
     for (let i = 0; i < n; i++) {
       const v = pat[k][ps + i], c = el('button', 'sq-c' + (Math.floor(i / 4) % 2 ? ' g' : '') + (i % 16 === 0 && i > 0 ? ' bar2' : '') + (v > 0 ? ' on' : ''));
@@ -95,7 +101,7 @@ function paneSeq(pane) {
   function labelCell(c, nm, abs, v) { c.setAttribute('aria-label', t('seq.cell', { name: nm, bar: Math.floor(abs / 16) + 1, step: abs % 16 + 1, state: v > 0 ? (v >= .99 ? t('seq.on') : t('seq.vel', { v: Math.round(v * 100) })) : t('seq.off') })); }
   const setCell = (c, v) => {
     const k = c.dataset.k, i = +c.dataset.i; if (pat[k][ps + i] === v) return;
-    pat[k][ps + i] = v; c.classList.toggle('on', v > 0); c.style.setProperty('--v', v); c.setAttribute('aria-pressed', v > 0); labelCell(c, t('drum.' + k), ps + i, v);
+    pat[k][ps + i] = v; c.classList.toggle('on', v > 0); c.style.setProperty('--v', v); c.setAttribute('aria-pressed', v > 0); labelCell(c, rowName(k), ps + i, v);
     if (v > 0) auditionDrum(k, v);
   };
   let paint = null;
@@ -144,18 +150,18 @@ function paneSeq(pane) {
   const gk = el('div', 'devs-mini');
   gk.appendChild(Knob({ id: 'kn-swing', label: t('seq.swing'), min: 0, max: 100, step: 1, def: 0, size: 40, sm: true, tip: t('tip.swing'), get: () => P.swing, set: v => { P.swing = v; }, commit: save, fmt: v => Math.round(v) + '%', color: COL.drums }));
   gk.appendChild(Knob({ id: 'kn-human', label: t('seq.human'), min: 0, max: 100, step: 1, def: 0, size: 40, sm: true, tip: t('tip.human'), get: () => P.humanize, set: v => { P.humanize = v; }, commit: save, fmt: v => Math.round(v) + '%', color: COL.drums }));
-  side.appendChild(gk); main.appendChild(side); pane.appendChild(main);
-  pane.appendChild(el('p', 'hint', esc(t('hint.seq'))));
+  if (prefix === 'drum') side.appendChild(gk); main.appendChild(side); pane.appendChild(main);
+  pane.appendChild(el('p', 'hint', esc(t(prefix === 'drum' ? 'hint.seq' : 'hint.carfx'))));
 }
 
 /* --- piano roll (bas 808 i cowbell) */
 function paneRoll(pane, key) {
-  const pat = curPat(), ps = pageStart(), n = pageLen(pat), rows = scaleRows(P.scale, key), RH = isTouch() ? 30 : 22, col = COL[key], rootSemi = key === 'bass' ? 0 : 24;
+  const pat = curPat(), ps = pageStart(), n = pageLen(pat), rows = scaleRows(P.scale, key), RH = isTouch() ? 30 : 22, col = COL[key], rootSemi = ROLL_ROOT[key];
   pane.appendChild(patBar(pat, true));
   const host = el('div', 'pr'), keys = el('div', 'pr-keys'), gw = el('div', 'pr-grid'), cv = el('canvas'), ph = el('div', 'pr-ph');
   rows.forEach(s => { const nm = noteName(P, s); keys.appendChild(el('div', 'pr-key' + (nm.includes('#') ? ' blk' : '') + (s === rootSemi ? ' root' : ''), nm)); });
   keys.style.setProperty('--rh', RH + 'px'); gw.append(cv, ph); host.append(keys, gw); pane.appendChild(host);
-  pane.appendChild(el('p', 'hint', esc(t(key === 'bass' ? 'hint.bass' : 'hint.cow'))));
+  pane.appendChild(el('p', 'hint', esc(t('hint.' + key))));
   cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', t('roll.aria', { track: trkName(key) }));
   let hover = null, cur = { s: 0, r: Math.max(0, rows.indexOf(rootSemi)) }, focused = false;
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
@@ -168,7 +174,7 @@ function paneRoll(pane, key) {
     for (let i = 0; i <= n; i++) { c.fillStyle = cssv((ps + i) % 16 === 0 ? '--rl-bar' : i % 4 === 0 ? '--rl-beat' : '--rl-step'); c.fillRect(Math.round(i * sw), 0, 1, h); }
     for (let i = 0; i < n; i++) {
       const o = Math.floor((ps + i) / 16) * 16, s = (ps + i) % 16, v = pat[key][ps + i]; if (v === null || v === undefined) continue; const r = rows.indexOf(v); if (r < 0) continue;
-      let len = 1; if (key === 'bass') for (let j = s + 1; j < 16 && (pat.bass[o + j] === null || pat.bass[o + j] === undefined); j++) len++;
+      let len = 1; if (key !== 'cow') for (let j = s + 1; j < 16 && (pat.bass[o + j] === null || pat.bass[o + j] === undefined); j++) len++;
       len = Math.min(len, n - i);
       const x = i * sw + 1, y = r * RH + 1, ww = len * sw - 2;
       c.fillStyle = col; rr(c, x, y, ww, RH - 3, 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x + 1, y, ww - 2, 1);
@@ -181,7 +187,7 @@ function paneRoll(pane, key) {
   function toggle(s, r) {
     const semi = rows[r], idx = ps + s, was = pat[key][idx] === semi;
     snap(); pat[key][idx] = was ? null : semi; save(); draw(); tutTouch(); renderArrangement();
-    if (!was) { ensureAudio(); const tt = AC.currentTime + .02; G.prevBass = null; if (key === 'bass') V.bass(G, tt, semi, .45); else V.cow(G, tt, semi); }
+    if (!was) { ensureAudio(); const tt = AC.currentTime + .02; G.prevBass = null; if (key === 'bass') V.bass(G, tt, semi, .45); else if (key === 'cow') V.cow(G, tt, semi); else if (key === 'lead') V.lead(G, tt, semi, .35); else if (key === 'keys') V.keys(G, tt, semi, .6); else V.vox(G, tt, semi, .5); }
     return !was;
   }
   cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; hover = cell(e); draw(); });
@@ -212,12 +218,27 @@ function segmented(label, options, value, onPick) {
   });
   return g;
 }
+const KIT_AUD = { kick: () => V.kick(G, AC.currentTime + .03, 1), snare: () => V.snare(G, AC.currentTime + .03, .85), clap: () => V.clap(G, AC.currentTime + .03, .75), hat: () => { V.hat(G, AC.currentTime + .03, 1, false); V.hat(G, AC.currentTime + .25, 1, true); }, perc: () => V.perc(G, AC.currentTime + .03, 1) };
 function paneSound(pane) {
-  const devs = el('div', 'devs');
-  const dev = (title, knobs, extra) => { const d = el('div', 'dev'), b = el('div', 'dev-b'); d.appendChild(el('div', 'dev-h', esc(title))); if (extra) d.appendChild(extra); knobs.forEach(k => b.appendChild(k)); d.appendChild(b); devs.appendChild(d); };
-  const types = segmented(t('bass.type'), Object.keys(BASS_TYPES).map(k => [k, t('bass.' + k), t('bass.' + k + '.tip')]), P.bassType, id => { mutate(() => { P.bassType = id; }); if (G) applyParams(G); renderEditor(); auditionBass(); });
-  dev(t('dev.bass'), [KK('bassDecay', t('k.decay'), .3, 2.5, .05, t('tip.k.decay'), COL.bass), KK('bassDrive', t('k.drive'), 0, 2, .05, t('tip.k.bdrive'), COL.bass), KK('bassGlide', t('k.glide'), 0, 1, .05, t('tip.k.glide'), COL.bass)], types);
-  dev(t('dev.cow'), [KK('cowDelay', t('k.delay'), 0, 1, .05, t('tip.k.delay'), COL.cow), KK('cowVerb', t('k.verb'), 0, 1.5, .05, t('tip.k.verb'), COL.cow)]);
+  const devs = el('div', 'devs snd');
+  const dev = (title, knobs, extras) => { const d = el('div', 'dev'), b = el('div', 'dev-b'); d.appendChild(el('div', 'dev-h', esc(title))); (extras || []).forEach(x => d.appendChild(x)); knobs.forEach(k => b.appendChild(k)); if (knobs.length) d.appendChild(b); devs.appendChild(d); };
+  const refresh = () => { if (G) applyParams(G); renderEditor(); };
+  const pick = (label, prefix, table, cur, set, aud, tipKey) => segmented(label, Object.keys(table).map(k => [k, t(prefix + '.' + k), tipKey ? t(prefix + '.' + k + '.tip') : '']), cur, id => { mutate(() => set(id)); refresh(); ensureAudio(); G.prevBass = null; aud(); });
+  const sub = txt => el('div', 'dev-s', esc(txt));
+  // perkusja: wybór brzmień zestawu
+  const kit = KIT_KEYS.flatMap(k => [sub(t('kit.' + k)), pick(t('kit.' + k), k, KIT_TABLES[k], P.kit[k], id => { P.kit[k] = id; }, KIT_AUD[k])]);
+  dev(t('dev.kit'), [], kit);
+  dev(t('dev.bass'), [KK('bassDecay', t('k.decay'), .3, 2.5, .05, t('tip.k.decay'), COL.bass), KK('bassDrive', t('k.drive'), 0, 2, .05, t('tip.k.bdrive'), COL.bass), KK('bassGlide', t('k.glide'), 0, 1, .05, t('tip.k.glide'), COL.bass)],
+    [pick(t('bass.type'), 'bass', BASS_TYPES, P.bassType, id => { P.bassType = id; }, auditionBass, true)]);
+  dev(t('dev.cow'), [KK('cowDelay', t('k.delay'), 0, 1, .05, t('tip.k.delay'), COL.cow), KK('cowVerb', t('k.verb'), 0, 1.5, .05, t('tip.k.verb'), COL.cow)],
+    [pick(t('cow.type'), 'cow', COW_TYPES, P.cowType, id => { P.cowType = id; }, () => V.cow(G, AC.currentTime + .03, 24))]);
+  dev(t('dev.lead'), [KK('leadGate', t('k.gate'), .2, 1, .05, t('tip.k.gate'), COL.lead), KK('leadDelay', t('k.delay'), 0, 1, .05, t('tip.k.sdelay'), COL.lead), KK('leadVerb', t('k.verb'), 0, 1.5, .05, t('tip.k.sverb'), COL.lead)],
+    [pick(t('lead.type'), 'lead', LEAD_TYPES, P.leadType, id => { P.leadType = id; }, () => V.lead(G, AC.currentTime + .03, 31, .45))]);
+  dev(t('dev.keys'), [KK('keysGate', t('k.gate'), .2, 1, .05, t('tip.k.gate'), COL.keys), KK('keysDelay', t('k.delay'), 0, 1, .05, t('tip.k.sdelay'), COL.keys), KK('keysVerb', t('k.verb'), 0, 1.5, .05, t('tip.k.sverb'), COL.keys)],
+    [pick(t('keys.type'), 'keys', KEYS_TYPES, P.keysType, id => { P.keysType = id; }, () => V.keys(G, AC.currentTime + .03, 17, .8)), sub(t('chord.label')),
+     pick(t('chord.label'), 'chord', CHORD_MODES, P.chord, id => { P.chord = id; }, () => V.keys(G, AC.currentTime + .03, 17, .8))]);
+  dev(t('dev.vox'), [KK('voxGate', t('k.gate'), .2, 1, .05, t('tip.k.gate'), COL.vox), KK('voxDelay', t('k.delay'), 0, 1, .05, t('tip.k.sdelay'), COL.vox), KK('voxVerb', t('k.verb'), 0, 1.5, .05, t('tip.k.sverb'), COL.vox)],
+    [pick(t('vox.type'), 'vox', VOX_TYPES, P.voxType, id => { P.voxType = id; }, () => V.vox(G, AC.currentTime + .03, 29, .6))]);
   dev(t('dev.char'), [KK('unsettle', t('k.unsettle'), 0, 2, .05, t('tip.k.unsettle'), COL.atm), KK('sc', t('k.sc'), 0, 1, .05, t('tip.k.sc'), COL.atm), KK('drive', t('k.sat'), .2, 3, .05, t('tip.k.sat'), COL.atm)]);
   pane.appendChild(devs); pane.appendChild(el('p', 'hint', esc(t('hint.sound'))));
 }
@@ -240,7 +261,11 @@ function paneEq(pane) {
 }
 
 /* --- silnik */
+const sceneSec = (car, bars = 2) => ({ kind: 'drop', bars, car, layers: {}, fxIn: 'none', fxOut: 'none' });
 const FX = {
+  shift: () => V.shift(G, AC.currentTime + .02), burble: () => V.burble(G, AC.currentTime + .02), chirp: () => V.chirp(G, AC.currentTime + .02, 1, (Math.random() - .5) * .8),
+  flutter: () => V.flutter(G, AC.currentTime + .02), burnout: () => V.burnout(G, AC.currentTime + .02, 2.2), handbrake: () => V.handbrake(G, AC.currentTime + .02),
+  start: () => playCarScene(G, AC.currentTime + .03, sceneSec('start', 3)), passby: () => playCarScene(G, AC.currentTime + .03, sceneSec('passby', 3)),
   blow: () => V.blow(G, AC.currentTime + .02), screech: () => V.screech(G, AC.currentTime + .02, 2, (Math.random() - .5) * 1.2),
   pops: () => { for (let i = 0; i < 7; i++) V.pop(G, AC.currentTime + .02 + i * .07 + Math.random() * .05, .4 + Math.random() * .6, (Math.random() - .5) * .8); },
   whisper: () => V.whisper(G, AC.currentTime + .02, ['a', 'o', 'e'][Math.floor(Math.random() * 3)], Math.random() < .4, (Math.random() - .5) * 1.4, .6 * P.k.unsettle),
@@ -250,20 +275,22 @@ function revOn() {
   ensureAudio(); if (!liveEng) { liveEng = makeEngine(G); liveEng.start(AC.currentTime); liveEng.cs.offset.value = 850 / liveEng.div; }
   const tt = AC.currentTime, E = liveEng;
   [E.cs.offset, E.amp.gain, E.thr.gain, E.tg.gain].forEach(p => p.cancelScheduledValues(tt));
-  E.cs.offset.setTargetAtTime(7800 / E.div, tt, .75); E.amp.gain.setTargetAtTime(.9, tt, .05); E.thr.gain.setTargetAtTime(1, tt, .1); E.tg.gain.setTargetAtTime(.05 * E.turbo, tt, .8);
+  E.cs.offset.setTargetAtTime(7800 / E.div, tt, .75); E.amp.gain.setTargetAtTime(.9, tt, .05); if (E.T.vtec) { E.hiG.gain.cancelScheduledValues(tt); E.hiG.gain.setTargetAtTime(E.hiBase + E.T.vtecAmt, tt + .9, .15); } E.thr.gain.setTargetAtTime(1, tt, .1); E.tg.gain.setTargetAtTime(.05 * E.turbo, tt, .8);
 }
 function revOff() {
   if (!liveEng) return; const tt = AC.currentTime, E = liveEng;
   [E.cs.offset, E.amp.gain, E.thr.gain, E.tg.gain].forEach(p => p.cancelScheduledValues(tt));
-  E.cs.offset.setTargetAtTime(850 / E.div, tt, .45); E.thr.gain.setTargetAtTime(.45, tt, .1); E.tg.gain.setTargetAtTime(0, tt, .1); E.amp.gain.setTargetAtTime(0, tt + .15, .35);
+  E.cs.offset.setTargetAtTime(850 / E.div, tt, .45); if (E.T.vtec) { E.hiG.gain.cancelScheduledValues(tt); E.hiG.gain.setTargetAtTime(E.hiBase, tt, .2); } E.thr.gain.setTargetAtTime(.45, tt, .1); E.tg.gain.setTargetAtTime(0, tt, .1); E.amp.gain.setTargetAtTime(0, tt + .15, .35);
   for (let i = 0; i < 4; i++) V.pop(G, tt + .05 + i * .09 + Math.random() * .04, .5 + Math.random() * .5, (Math.random() - .5) * .8);
   V.blow(G, tt + .02, .8);
 }
-const PADS = [['rev', 'R'], ['blow', 'B'], ['screech', 'S'], ['pops', 'P'], ['whisper', 'W'], ['crash', 'C'], ['hit', 'H']];
+const PADS = [['rev', 'R'], ['blow', 'B'], ['screech', 'S'], ['pops', 'P'], ['shift', 'G'], ['burble', 'U'], ['chirp', 'K'], ['flutter', 'F'], ['burnout', 'O'], ['handbrake', 'D'], ['start', 'I'], ['passby', 'J'], ['whisper', 'W'], ['crash', 'C'], ['hit', 'H']];
 function paneEngine(pane) {
   const w = el('div', 'eng'), left = el('div'), right = el('div');
   left.innerHTML = `<canvas id="tach" width="200" height="200" role="img" aria-label="${esc(t('eng.tach'))}"></canvas>`;
-  right.appendChild(segmented(t('eng.type'), Object.keys(ENGINES).map(k => [k, t('eng.' + k), t('eng.' + k + '.tip')]), P.engine, id => { mutate(() => { P.engine = id; }); liveEng = null; renderEditor(); flash(t('msg.engine', { name: t('eng.' + id) })); }));
+  const sel = el('label', 'pl2 engsel', `${esc(t('eng.type'))} <select id="engSel" aria-label="${esc(t('eng.type'))}">${ENGINE_GROUPS.map(g => `<optgroup label="${esc(t('eng.grp.' + g))}">${Object.keys(ENGINES).filter(k => ENGINES[k].group === g).map(k => `<option value="${k}"${k === P.engine ? ' selected' : ''}>${esc(t('eng.' + k))}</option>`).join('')}</optgroup>`).join('')}</select>`);
+  $('select', sel).addEventListener('change', e => { const id = e.target.value; mutate(() => { P.engine = id; }); liveEng = null; renderEditor(); flash(t('msg.engine', { name: t('eng.' + id) })); ensureAudio(); playCarScene(G, AC.currentTime + .03, sceneSec('passby', 2)); });
+  right.appendChild(sel); right.appendChild(el('p', 'engnote', esc(t('eng.' + P.engine + '.tip'))));
   const pads = el('div', 'pads');
   PADS.forEach(([id, key]) => {
     const b = el('button', 'pad' + (id === 'rev' ? ' rev' : ''), `${esc(t('pad.' + id))}<small>${id === 'rev' ? esc(t('pad.hold')) + ' · ' : ''}${key}</small>`); b.dataset.tip = t('padtip.' + id); b.id = 'pad-' + id;
@@ -289,6 +316,8 @@ function paneSection(pane) {
     <label>${esc(t('sec.len'))}</label><div class="step"><button id="iM" aria-label="${esc(t('sec.less'))}">−</button><b id="iB" style="min-width:64px;text-align:center">${esc(tn('unit.bars', s.bars))}</b><button id="iP" aria-label="${esc(t('sec.more'))}">+</button></div>
     <label for="iPat">${esc(t('sec.pattern'))}</label><div><select id="iPat">${P.patterns.map(p => `<option value="${p.id}"${p.id === s.pattern ? ' selected' : ''}>${esc(p.id)} · ${esc(tn('unit.bars', p.bars))}</option>`).join('')}</select></div>
     <label>${esc(t('sec.layers'))}</label><div class="togs">${TRK.map(tr => `<button class="tog${s.layers[tr.id] ? ' on' : ''}" style="--col:${COL[tr.id]}" data-l="${tr.id}" aria-pressed="${!!s.layers[tr.id]}">${esc(trkName(tr.id))}</button>`).join('')}</div>
+    <label for="iCar">${esc(t('sec.car'))}</label><div><select id="iCar">${CAR_SCENES.map(k => `<option value="${k}"${k === (s.car || 'auto') ? ' selected' : ''}>${esc(t('scene.' + k))}</option>`).join('')}</select></div>
+    <label for="iFxIn">${esc(t('sec.fx'))}</label><div class="acts"><select id="iFxIn" aria-label="${esc(t('sec.fxin'))}">${FX_IN.map(k => `<option value="${k}"${k === (s.fxIn || 'none') ? ' selected' : ''}>${esc(t('fxin.' + k))}</option>`).join('')}</select><select id="iFxOut" aria-label="${esc(t('sec.fxout'))}">${FX_OUT.map(k => `<option value="${k}"${k === (s.fxOut || 'none') ? ' selected' : ''}>${esc(t('fxout.' + k))}</option>`).join('')}</select></div>
     <label>${esc(t('sec.what'))}</label><div style="color:var(--tx2);max-width:60ch">${esc(kindInfo(s.kind))}</div>
     <label>${esc(t('sec.actions'))}</label><div class="acts"><button class="btn" id="iPlay">${esc(t('sec.play'))}</button><button class="btn" id="iLoop">${esc(t('sec.loop'))}</button><button class="btn" id="iCopy">${esc(t('sec.copy'))}</button><button class="btn" id="iDup">${esc(t('sec.dup'))}</button><button class="btn" id="iL" aria-label="${esc(t('menu.moveleft'))}"${sel === 0 ? ' disabled' : ''}>◀</button><button class="btn" id="iR" aria-label="${esc(t('menu.moveright'))}"${sel === P.sections.length - 1 ? ' disabled' : ''}>▶</button><button class="btn" id="iDel">${esc(t('sec.del'))}</button></div>
     <label>${esc(t('sec.options'))}</label><div class="acts"><label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="oFill"${P.fill ? ' checked' : ''}> ${esc(t('opt.fill'))}</label><label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="oRoll"${P.hatRoll ? ' checked' : ''}> ${esc(t('opt.roll'))}</label></div>`;
@@ -300,6 +329,9 @@ function paneSection(pane) {
   $('#iP', g).addEventListener('click', () => mutate(() => { s.bars = Math.min(32, s.bars + 1); re(); }));
   $('#iPat', g).addEventListener('change', e => mutate(() => { s.pattern = e.target.value; re(); }));
   g.querySelectorAll('.tog').forEach(b => b.addEventListener('click', () => mutate(() => { s.layers[b.dataset.l] = s.layers[b.dataset.l] ? 0 : 1; re(); })));
+  $('#iCar', g).addEventListener('change', e => mutate(() => { s.car = e.target.value; if (s.car !== 'auto') s.layers.car = 1; re(); }));
+  const fxCh = (key, e) => mutate(() => { s[key] = e.target.value; if (e.target.value !== 'none') s.layers.fx = 1; re(); });
+  $('#iFxIn', g).addEventListener('change', e => fxCh('fxIn', e)); $('#iFxOut', g).addEventListener('change', e => fxCh('fxOut', e));
   $('#iPlay', g).addEventListener('click', () => play(sel));
   $('#iLoop', g).addEventListener('click', loopSelectedSection);
   $('#iCopy', g).addEventListener('click', copySection); $('#iDup', g).addEventListener('click', duplicateSection); $('#iDel', g).addEventListener('click', deleteSection);
@@ -324,10 +356,12 @@ function applyPreset(name) {
   snap(); const f = structuredClone(DEFAULT);
   Object.assign(P.k, f.k, pr.k); P.bpm = pr.bpm; P.transpose = pr.transpose; P.seed = pr.seed; P.scale = pr.scale || 'phrygian'; P.engine = pr.engine || 'v6'; P.bassType = pr.bassType || 'classic';
   P.swing = pr.swing || 0; P.humanize = pr.humanize || 0; P.loopRange = null; if (P.loop === 'range') P.loop = 'song'; P.auto = [];
-  P.patterns = [pr.pattern === 'default' ? defaultPattern('A') : randomPattern(pr.pattern, P.scale, 2, 'A')]; P.sections = defaultSections().map(s => ({ ...s, pattern: 'A' }));
+  P.kit = { ...f.kit, ...(pr.kit || {}) }; P.cowType = pr.cowType || f.cowType; P.leadType = pr.leadType || f.leadType; P.keysType = pr.keysType || f.keysType; P.voxType = pr.voxType || f.voxType; P.chord = pr.chord || f.chord;
+  if (pr.full) { P.patterns = [randomPattern(pr.pattern, P.scale, 2, 'A', 'A', { full: true }), randomPattern(pr.pattern + 7, P.scale, 4, 'B', 'B', { full: true })]; P.sections = fullSections(); }
+  else { P.patterns = [pr.pattern === 'default' ? defaultPattern('A') : randomPattern(pr.pattern, P.scale, 2, 'A')]; P.sections = defaultSections().map(s => ({ ...s, pattern: 'A' })); }
   liveEng = null; sel = 0; page = 0; save(); refreshAll(); flash(t('msg.preset', { name }));
 }
 function randomize() {
-  snap(); P.seed = Math.floor(Math.random() * 99999); const p = curPat(), r = randomPattern(P.seed, P.scale, p.bars, p.id, p.name); Object.assign(p, r);
+  snap(); P.seed = Math.floor(Math.random() * 99999); const p = curPat(), full = P.sections.some(s => s.layers.lead || s.layers.keys || s.layers.vox || s.layers.fx), r = randomPattern(P.seed, P.scale, p.bars, p.id, p.name, { full }); Object.assign(p, r);
   save(); refreshAll(); flash(t('msg.random', { seed: P.seed }));
 }

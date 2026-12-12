@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const BASE = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'state.js'];
+const BASE = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'voices.js', 'state.js'];
 
 function load(files = BASE, { storage = {} } = {}) {
   const store = { ...storage };
@@ -21,7 +21,9 @@ function load(files = BASE, { storage = {} } = {}) {
     'snap,undo,redo,hist,save,STORE,TRK,KIND_KEYS,PRESETS,noteName,hz,locate,encodeWav,peakOf,rnd,mulberry,clamp,lerp,beatOf,' +
     'SCALES,RANGE,scaleRows,snapToScale,PATTERN_BARS,patOfSec,patById,nextPatternId,secName,autoMap,autoValue,autoNeutral,AUTO_PARAMS,ENGINES,BASS_TYPES,' +
     'V,patternDrums,bassStep,cowStep,grooveTime,scheduleAutomation,autoTarget,' +
-    'DICT,LANGS,t,tn,setLang,plural,kindName,kindInfo,trkName,ATM';
+    'DICT,LANGS,t,tn,setLang,plural,kindName,kindInfo,trkName,ATM,' +
+    'ENGINE_GROUPS,KICKS,SNARES,CLAPS,HATS,PERCS,COW_TYPES,LEAD_TYPES,KEYS_TYPES,VOX_TYPES,CHORD_MODES,KIT_KEYS,KIT_TABLES,FX_IN,FX_OUT,CAR_SCENES,' +
+    'DRUM_ROWS,CARFX_ROWS,NOTE_KEYS,ALL_KEYS,CORE_KEYS,fullSections,chordTones,carScene,cleanPattern';
   const extra = (files.includes('tutorial.js') ? ',qualityChecks,LESSONS,QC_INDEX,songSec,dropPat' : '') + (files.includes('share.js') ? ',encodeShare,decodeShare,shareCodeFromHash,SHARE_MAX' : '') + ',getLang:()=>LANG';
   const src = files.map(read).join('\n') + `\n;({${names}${extra}})`;
   const api = vm.runInContext(src, sandbox, { filename: 'bundle.js' });

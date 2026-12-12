@@ -5,9 +5,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const SVG = {
   play: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>',
   stop: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" fill="currentColor"/></svg>',
-  logo: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.6 15A8 8 0 1 1 16.4 15" fill="none" stroke="#9aa1aa" stroke-width="2"/><path d="M14.6 13.4A8 8 0 0 1 16.4 15" fill="none" stroke="#e0584d" stroke-width="2.4"/><path d="M10 10.5l4-3.6" stroke="#f0a431" stroke-width="2"/></svg>',
+  logo: '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa13d"/><stop offset="1" stop-color="#d93a1c"/></linearGradient></defs><rect width="20" height="20" rx="5" fill="url(#lgo)"/><g transform="scale(.039) rotate(-9 256 270)" fill="#fff"><rect x="226" y="128" width="60" height="44" rx="14"/><path d="M190 168H322Q336 168 340 182L376 340Q380 356 364 356H148Q132 356 136 340L172 182Q176 168 190 168Z"/><ellipse cx="256" cy="356" rx="118" ry="20" fill="#c8330f"/></g></svg>',
 };
-const COL = { drums: '#d08a52', bass: '#6c9bd2', cow: '#d2b258', car: '#7fb08a', atm: '#a08ac0' };
+const COL = { drums: '#d08a52', bass: '#6c9bd2', cow: '#d2b258', lead: '#e0786b', keys: '#4fb5b0', vox: '#d98cb6', fx: '#b9c26a', car: '#7fb08a', atm: '#a08ac0' };
 const KIND_COL = { intro: '#7c8791', build: '#d0a04a', drop: '#cf5d4c', break: '#6c9bd2', outro: '#8d8d8d' };
 let sel = 0, tab = 'seq', tachRpm = 0, editPatId = null, secClip = null;
 const meterCv = {}, meterState = {};
@@ -279,7 +279,7 @@ function renderMixer() {
     const name = tr.id === 'master' ? t('trk.master') : trkName(tr.id);
     const strip = el('div', 'strip' + (tr.id === 'master' ? ' master' : '')); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', name);
     if (tr.id !== 'master') strip.style.setProperty('--col', COL[tr.id]);
-    strip.appendChild(el('div', 'sh', esc(name)));
+    strip.appendChild(el('div', 'sh', esc(tr.id === 'fx' ? t('trk.fx.short') : name)));
     if (tr.id !== 'master') {
       const pan = el('div', 'sp-pan');
       pan.appendChild(Knob({ label: t('mixer.pan'), min: -1, max: 1, step: .05, def: 0, size: 34, sm: true, tip: t('tip.pan', { name }), get: () => P.pan[tr.id], set: v => { P.pan[tr.id] = v; if (G) applyParams(G); }, commit: save, fmt: v => Math.abs(v) < .03 ? 'C' : (v < 0 ? 'L' : 'R') + Math.round(Math.abs(v) * 100), color: COL[tr.id] }));
@@ -354,7 +354,7 @@ function openDialog(title, html) {
 }
 function showKeys() {
   const rows = [['Space', 'k.space'], ['Ctrl/⌘ + Z', 'k.undo'], ['Ctrl/⌘ + Shift + Z', 'k.redo'], ['Ctrl/⌘ + C / V / D', 'k.copy'], ['Alt + ← / →', 'k.move'], ['Ctrl/⌘ + wheel', 'k.zoom'],
-    ['R', 'k.rev'], ['B / S / P / W / C / H', 'k.fx'], ['← → ↑ ↓, Space, V', 'k.grid'], ['Shift', 'k.fine']];
+    ['R', 'k.rev'], ['B S P W C H G U K F O D I J', 'k.fx'], ['← → ↑ ↓, Space, V', 'k.grid'], ['Shift', 'k.fine']];
   openDialog(t('dlg.keys'), `<table>${rows.map(([k, d]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(t(d))}</td></tr>`).join('')}</table>`);
 }
 function buildMenus() {
@@ -430,7 +430,7 @@ function initUI() {
   document.addEventListener('click', e => { if (!e.target.closest('.mn')) closeMenus(); });
   document.addEventListener('mouseover', e => { const x = e.target.closest('[data-tip]'); $('#tip').textContent = x ? x.dataset.tip : t('tip.default'); });
   document.addEventListener('focusin', e => { const x = e.target.closest && e.target.closest('[data-tip]'); if (x) $('#tip').textContent = x.dataset.tip; });
-  const KEYS = { b: 'blow', s: 'screech', p: 'pops', w: 'whisper', c: 'crash', h: 'hit' };
+  const KEYS = { b: 'blow', s: 'screech', p: 'pops', w: 'whisper', c: 'crash', h: 'hit', g: 'shift', u: 'burble', k: 'chirp', f: 'flutter', o: 'burnout', d: 'handbrake', i: 'start', j: 'passby' };
   let revKey = false;
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeMenus(); return; }
@@ -455,5 +455,11 @@ function initUI() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => flash(t('msg.offline'))).catch(() => { /* bez offline */ });
   }
-  window.__studio = { P, renderBuffer, peakOf, layout, totalBars, scheduleStep, V, play, playBar, stop, setTab, refreshAll, setZoom, encodeShare, decodeShare, changeLang, applyTheme, get G() { return G; }, get AC() { return AC; }, get zoom() { return ZOOM; } };
+  /* pomocnik do testów i strojenia: renderuje jedno uderzenie offline i zwraca próbki lewego kanału */
+  const renderVoice = async (call, { secs = 1.8, patch } = {}) => {
+    const p = structuredClone(P); if (patch) patch(p);
+    const oc = new OfflineAudioContext(2, Math.ceil(secs * 44100), 44100), og = makeGraph(oc, normalize(p), false);
+    call(og, .1, og.P); const b = await oc.startRendering(); return Array.from(b.getChannelData(0));
+  };
+  window.__studio = { P, renderVoice, renderBuffer, peakOf, layout, totalBars, scheduleStep, V, play, playBar, stop, setTab, refreshAll, setZoom, encodeShare, decodeShare, changeLang, applyTheme, get G() { return G; }, get AC() { return AC; }, get zoom() { return ZOOM; } };
 }

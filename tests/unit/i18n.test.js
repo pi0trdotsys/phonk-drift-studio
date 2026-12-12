@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { load, read, ROOT, plain } = require('./load');
 
-const FULL = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'state.js', 'share.js', 'tutorial.js'];
+const FULL = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'voices.js', 'state.js', 'share.js', 'tutorial.js'];
 const PLURAL = /\.(one|few|many|other)$/;
 const base = k => k.replace(PLURAL, '');
 const params = str => [...str.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
@@ -51,7 +51,7 @@ test('język zapisany w localStorage wygrywa, brak = polski w środowisku bez na
 /* wszystkie klucze użyte w kodzie istnieją w słowniku */
 function literalKeys() {
   const keys = new Set();
-  for (const f of ['ui.js', 'arrange.js', 'editor.js', 'tutorial.js', 'state.js', 'share.js', 'audio.js']) {
+  for (const f of ['ui.js', 'arrange.js', 'editor.js', 'tutorial.js', 'state.js', 'share.js', 'audio.js', 'voices.js']) {
     const src = read(f);
     for (const m of src.matchAll(/\bt(?:n)?\(\s*'([a-z0-9]+(?:\.[a-zA-Z0-9]+)+)'/g)) keys.add(m[1]);
     for (const m of src.matchAll(/\?\s*'([a-z0-9]+(?:\.[a-zA-Z0-9]+)+)'\s*:\s*'([a-z0-9]+(?:\.[a-zA-Z0-9]+)+)'/g)) { keys.add(m[1]); keys.add(m[2]); }
@@ -71,13 +71,21 @@ test('klucze budowane dynamicznie: komplet dla każdej wartości', () => {
   const s = load(FULL), have = new Set(Object.keys(s.DICT.pl).map(base)), need = [];
   for (const k of s.KIND_KEYS) need.push('kind.' + k, 'kindinfo.' + k);
   for (const tr of s.TRK) need.push('trk.' + tr.id);
-  for (const k of ['kick', 'clap', 'hat', 'ohat']) need.push('drum.' + k);
+  need.push('trk.fx.short');
+  for (const k of s.DRUM_ROWS) need.push('drum.' + k);
+  for (const k of s.CARFX_ROWS) need.push('cfx.' + k);
+  for (const [grp, tbl] of [['kick', s.KICKS], ['snare', s.SNARES], ['clap', s.CLAPS], ['hat', s.HATS], ['perc', s.PERCS], ['cow', s.COW_TYPES], ['lead', s.LEAD_TYPES], ['keys', s.KEYS_TYPES], ['vox', s.VOX_TYPES], ['chord', s.CHORD_MODES]]) for (const k of Object.keys(tbl)) need.push(grp + '.' + k);
+  for (const k of s.KIT_KEYS) need.push('kit.' + k);
+  for (const k of s.ENGINE_GROUPS) need.push('eng.grp.' + k);
+  for (const k of s.CAR_SCENES) need.push('scene.' + k);
+  for (const k of s.FX_IN) need.push('fxin.' + k);
+  for (const k of s.FX_OUT) need.push('fxout.' + k);
   for (const k of Object.keys(s.SCALES)) need.push('scale.' + k);
   for (const k of Object.keys(s.BASS_TYPES)) need.push('bass.' + k, 'bass.' + k + '.tip');
   for (const k of Object.keys(s.ENGINES)) need.push('eng.' + k, 'eng.' + k + '.tip');
-  for (const k of ['seq', 'bass', 'cow', 'sound', 'eq', 'eng', 'sec']) need.push('tab.' + k);
+  for (const k of ['seq', 'carfx', 'bass', 'cow', 'lead', 'keys', 'vox', 'sound', 'eq', 'eng', 'sec']) need.push('tab.' + k);
   for (const k of ['song', 'section', 'range', 'off']) need.push('loop.' + k);
-  for (const k of ['rev', 'blow', 'screech', 'pops', 'whisper', 'crash', 'hit']) need.push('pad.' + k, 'padtip.' + k);
+  for (const k of ['rev', 'blow', 'screech', 'pops', 'shift', 'burble', 'chirp', 'flutter', 'burnout', 'handbrake', 'start', 'passby', 'whisper', 'crash', 'hit']) need.push('pad.' + k, 'padtip.' + k);
   for (const p of s.AUTO_PARAMS) need.push('auto.' + p.split(':')[0]);
   for (const l of s.LESSONS) { need.push('les.' + l.id + '.title', 'les.' + l.id + '.body'); if (l.act) need.push('les.' + l.id + '.act'); }
   for (const c of s.qualityChecks()) need.push('qc.' + c.id + '.t', 'qc.' + c.id + '.h');
@@ -102,7 +110,7 @@ test('tekst w EN nie zawiera polskich diakrytyków', () => {
 
 test('index.html: wszystkie data-i18n wskazują istniejące klucze, lang i strona ładują słowniki przed kodem', () => {
   const html = read('index.html');
-  const order = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'state.js', 'ui.js'].map(f => html.indexOf(`src="${f}"`));
+  const order = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'voices.js', 'state.js', 'ui.js'].map(f => html.indexOf(`src="${f}"`));
   assert.ok(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), 'kolejność skryptów');
   assert.match(html, /<html lang="pl"/);
 });

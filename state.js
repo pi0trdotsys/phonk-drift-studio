@@ -1,20 +1,27 @@
 'use strict';
-/* ====================================================== stan projektu (v3) */
+/* ====================================================== stan projektu (v4) */
 const KIND_KEYS = ['intro', 'build', 'drop', 'break', 'outro'];
 const kindName = k => t('kind.' + k);
 const kindInfo = k => t('kindinfo.' + k);
-const TRK = [{ id: 'drums' }, { id: 'bass' }, { id: 'cow' }, { id: 'car' }, { id: 'atm' }];
+const TRK = [{ id: 'drums' }, { id: 'bass' }, { id: 'cow' }, { id: 'lead' }, { id: 'keys' }, { id: 'vox' }, { id: 'fx' }, { id: 'car' }, { id: 'atm' }];
+/* rzędy wzorów: głośność kroku 0..1 (perkusja, efekty auta) albo nuta w półtonach / null (melodie) */
+const DRUM_ROWS = ['kick', 'snare', 'clap', 'hat', 'ohat', 'rim', 'shaker', 'perc'];
+const CARFX_ROWS = ['blow', 'burble', 'chirp', 'shift'];
+const VEL_KEYS = [...DRUM_ROWS, ...CARFX_ROWS];
+const NOTE_KEYS = ['bass', 'cow', 'lead', 'keys', 'vox'];
+const ALL_KEYS = [...VEL_KEYS, ...NOTE_KEYS];
+const CORE_KEYS = ['kick', 'clap', 'hat', 'ohat', 'bass', 'cow'];
 const trkName = id => t('trk.' + id);
 const arr = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-const LY = (d, b, c, a, m) => ({ drums: d, bass: b, cow: c, car: a, atm: m });
-const BASE = { drums: .6, bass: .5, cow: 1.4, car: .8, atm: .25, master: .9 };
+const LY = (d, b, c, a, m, x = {}) => ({ drums: d, bass: b, cow: c, lead: 0, keys: 0, vox: 0, fx: 0, car: a, atm: m, ...x });
+const BASE = { drums: .6, bass: .5, cow: 1.4, lead: .8, keys: .55, vox: .9, fx: .7, car: .8, atm: .25, master: .9 };
 
 /* skale (półtony od tonaci, F = 0) i zakresy edytorów */
 const SCALES = {
   phrygian: [0, 1, 3, 5, 7, 8, 10], minor: [0, 2, 3, 5, 7, 8, 10], harmonic: [0, 2, 3, 5, 7, 8, 11],
   dominant: [0, 1, 4, 5, 7, 8, 10], pentatonic: [0, 3, 5, 7, 10],
 };
-const RANGE = { bass: [-2, 8], cow: [22, 31] };
+const RANGE = { bass: [-2, 8], cow: [22, 31], lead: [24, 40], keys: [12, 28], vox: [24, 38] };
 const pc = n => ((n % 12) + 12) % 12;
 function scaleRows(scale, key) {                 // wiersze piano rolla: od najwyższego do najniższego
   const [lo, hi] = RANGE[key], sc = SCALES[scale] || SCALES.phrygian, rows = [];
@@ -29,8 +36,9 @@ const PATTERN_BARS = [1, 2, 4, 8];
 
 /* wzory: każdy ma własną długość (1–8 taktów), perkusja ma głośność kroku 0..1 */
 function emptyPattern(bars = 2, id = 'A', name = id) {
-  const n = bars * 16;
-  return { id, name, bars, kick: arr(n, () => 0), clap: arr(n, () => 0), hat: arr(n, () => 0), ohat: arr(n, () => 0), bass: arr(n, () => null), cow: arr(n, () => null) };
+  const n = bars * 16, p = { id, name, bars };
+  for (const k of ALL_KEYS) p[k] = arr(n, () => (NOTE_KEYS.includes(k) ? null : 0));
+  return p;
 }
 function defaultPattern(id = 'A', name = id) {
   const set = idx => arr(32, i => idx.includes(i) ? 1 : 0), p = emptyPattern(2, id, name);
@@ -41,7 +49,7 @@ function defaultPattern(id = 'A', name = id) {
 }
 function resizePattern(p, bars) {                // wydłużanie powtarza zawartość, skracanie ją ucina
   const n = bars * 16, old = p.kick.length;
-  for (const k of ['kick', 'clap', 'hat', 'ohat', 'bass', 'cow']) { const src = p[k]; p[k] = arr(n, i => src[i % old]); }
+  for (const k of ALL_KEYS) { const src = p[k] || arr(old, () => (NOTE_KEYS.includes(k) ? null : 0)); p[k] = arr(n, i => src[i % old]); }
   p.bars = bars; return p;
 }
 const patById = (p, id) => p.patterns.find(x => x.id === id) || p.patterns[0];
@@ -53,15 +61,23 @@ function nextPatternId(p) {
 }
 const usedPatternIds = p => new Set(p.sections.map(s => patOfSec(p, s).id));
 
+const SEC = (kind, bars, layers, x = {}) => ({ name: null, kind, bars, pattern: 'A', car: 'auto', fxIn: 'none', fxOut: 'none', layers, ...x });
 function defaultSections() {
   return [
-    { name: null, kind: 'intro', bars: 4, pattern: 'A', layers: LY(0, 0, 0, 1, 1) },
-    { name: null, kind: 'build', bars: 4, pattern: 'A', layers: LY(1, 0, 0, 1, 1) },
-    { name: null, kind: 'drop', bars: 8, pattern: 'A', layers: LY(1, 1, 1, 0, 1) },
-    { name: null, kind: 'break', bars: 4, pattern: 'A', layers: LY(0, 0, 1, 1, 1) },
-    { name: null, kind: 'build', bars: 2, pattern: 'A', layers: LY(1, 0, 0, 1, 1) },
-    { name: null, kind: 'drop', bars: 8, pattern: 'A', layers: LY(1, 1, 1, 0, 1) },
-    { name: null, kind: 'outro', bars: 2, pattern: 'A', layers: LY(0, 0, 0, 1, 1) },
+    SEC('intro', 4, LY(0, 0, 0, 1, 1)), SEC('build', 4, LY(1, 0, 0, 1, 1)), SEC('drop', 8, LY(1, 1, 1, 0, 1)), SEC('break', 4, LY(0, 0, 1, 1, 1)),
+    SEC('build', 2, LY(1, 0, 0, 1, 1)), SEC('drop', 8, LY(1, 1, 1, 0, 1)), SEC('outro', 2, LY(0, 0, 0, 1, 1)),
+  ];
+}
+/* pełny utwór: wszystkie ścieżki, przejścia FX i sceny auta (wzór A = rytm i podkład, B = drop z melodią) */
+function fullSections() {
+  return [
+    SEC('intro', 4, LY(0, 0, 0, 1, 1, { keys: 1, vox: 1, fx: 1 }), { car: 'start', fxOut: 'reverse' }),
+    SEC('build', 4, LY(1, 0, 0, 1, 1, { keys: 1, lead: 1, fx: 1 }), { car: 'pull', fxOut: 'roll' }),
+    SEC('drop', 8, LY(1, 1, 1, 0, 1, { lead: 1, keys: 1, fx: 1 }), { pattern: 'B', fxIn: 'impact' }),
+    SEC('break', 4, LY(0, 0, 1, 1, 1, { keys: 1, vox: 1, fx: 1 }), { car: 'passby', fxIn: 'down', fxOut: 'riser' }),
+    SEC('build', 2, LY(1, 0, 0, 1, 1, { lead: 1, fx: 1 }), { car: 'pull', fxOut: 'roll' }),
+    SEC('drop', 8, LY(1, 1, 1, 1, 1, { lead: 1, keys: 1, vox: 1, fx: 1 }), { pattern: 'B', car: 'drift', fxIn: 'impact' }),
+    SEC('outro', 2, LY(0, 0, 0, 1, 1, { keys: 1, vox: 1, fx: 1 }), { fxIn: 'boom' }),
   ];
 }
 /* nazwa wyświetlana: własna albo automatyczna („Drop 1", „Drop 2" gdy jest ich kilka) */
@@ -71,14 +87,16 @@ function secName(p, i) {
   return n > 1 ? `${kindName(s.kind)} ${same.indexOf(s) + 1}` : kindName(s.kind);
 }
 
-const zero5 = v => ({ drums: v, bass: v, cow: v, car: v, atm: v });
+const zero5 = v => Object.fromEntries(TRK.map(x => [x.id, v]));
 const flatEq = () => ({ lo: 0, mid: 0, hi: 0, hp: 20, lp: 20000 });
 const DEFAULT = {
-  ver: 3, name: null, bpm: 140, transpose: 0, seed: 666, loop: 'song', loopRange: null, fill: true, hatRoll: true,
+  ver: 4, name: null, bpm: 140, transpose: 0, seed: 666, loop: 'song', loopRange: null, fill: true, hatRoll: true,
   swing: 0, humanize: 0, scale: 'phrygian', engine: 'v6', bassType: 'classic',
+  kit: { kick: 'classic', snare: 'tight', clap: 'classic', hat: 'crisp', perc: 'tom' }, cowType: 'classic', leadType: 'saw', keysType: 'pad', voxType: 'aah', chord: 'triad',
   mixdb: { ...zero5(0), master: 0 }, pan: zero5(0), mute: zero5(false), solo: zero5(false),
-  eq: { drums: flatEq(), bass: flatEq(), cow: flatEq(), car: flatEq(), atm: flatEq() },
-  k: { bassDecay: 1.1, bassDrive: 1, bassGlide: 1, cowDelay: .55, cowVerb: .7, sc: .75, unsettle: 1, drive: 1.1 },
+  eq: Object.fromEntries(TRK.map(x => [x.id, flatEq()])),
+  k: { bassDecay: 1.1, bassDrive: 1, bassGlide: 1, cowDelay: .55, cowVerb: .7, sc: .75, unsettle: 1, drive: 1.1,
+    leadGate: .9, leadDelay: .35, leadVerb: .45, keysGate: .95, keysDelay: 0, keysVerb: .6, voxGate: .9, voxDelay: .25, voxVerb: .8 },
   patterns: [defaultPattern('A')], sections: defaultSections(), auto: [],
 };
 const PRESETS = {
@@ -88,6 +106,13 @@ const PRESETS = {
   'Graveyard Shift (135)': { bpm: 135, transpose: 3, seed: 7, k: { unsettle: 2, cowVerb: 1.3, bassGlide: .6 }, pattern: 7, scale: 'harmonic' },
   'Tokyo Highway (145)': { bpm: 145, transpose: -2, seed: 88, k: { cowVerb: .9, drive: 1.4 }, pattern: 88, engine: 'v8', bassType: 'growl', scale: 'dominant', swing: 12 },
   'Rotary Ghost (138)': { bpm: 138, transpose: 2, seed: 404, k: { unsettle: 1.7, cowDelay: .7, bassDrive: 1.4 }, pattern: 404, engine: 'rotary', bassType: 'punch', scale: 'pentatonic', humanize: 25 },
+  /* pełne utwory: wszystkie ścieżki, sceny auta i przejścia */
+  'Neon AE86 – full track (142)': { bpm: 142, transpose: 0, seed: 86, k: { cowVerb: .9, unsettle: 1.2, leadDelay: .5 }, pattern: 86, full: true, engine: 'ae86', bassType: 'punch', scale: 'phrygian',
+    kit: { kick: 'punch', snare: 'snap', clap: 'tight', hat: 'metal', perc: 'block' }, cowType: 'bell', leadType: 'bell', keysType: 'epiano', voxType: 'chop', chord: 'seventh', swing: 8 },
+  'Nordschleife Night – full track (146)': { bpm: 146, transpose: -3, seed: 2026, k: { cowVerb: .8, bassDrive: 1.3, drive: 1.3 }, pattern: 2026, full: true, engine: 'rb26', bassType: 'dist', scale: 'minor',
+    kit: { kick: 'hard', snare: 'trap', clap: 'trap', hat: 'crisp', perc: 'conga' }, cowType: 'bright', leadType: 'scream', keysType: 'strings', voxType: 'eeh', chord: 'triad', humanize: 15 },
+  'Lowrider LS – full track (134)': { bpm: 134, transpose: 2, seed: 305, k: { unsettle: 1.6, cowVerb: 1.1, bassDecay: 1.6 }, pattern: 305, full: true, engine: 'ls3', bassType: 'sub', scale: 'harmonic',
+    kit: { kick: 'deep', snare: 'dark', clap: 'wide', hat: 'dark', perc: 'tom' }, cowType: 'dark', leadType: 'pluck', keysType: 'pad', voxType: 'ooh', chord: 'sus', swing: 14 },
 };
 
 /* ===================================================== automatyka */
@@ -110,9 +135,14 @@ function autoValue(pts, bar) {
 const clampN = (x, a, b, d) => { x = +x; return Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
 function cleanPattern(src, id) {
   const bars = PATTERN_BARS.includes(src.bars) ? src.bars : 2, n = bars * 16, ok = a => Array.isArray(a) && a.length === n;
-  if (!['kick', 'clap', 'hat', 'ohat', 'bass', 'cow'].every(k => ok(src[k]))) return null;
-  const vel = a => a.map(v => clampN(v, 0, 1, 0)), note = a => a.map(v => (v === null || v === undefined || !Number.isFinite(+v)) ? null : Math.round(clampN(v, -12, 40, 0)));
-  return { id, name: String(src.name || id).slice(0, 16), bars, kick: vel(src.kick), clap: vel(src.clap), hat: vel(src.hat), ohat: vel(src.ohat), bass: note(src.bass), cow: note(src.cow) };
+  if (!CORE_KEYS.every(k => ok(src[k]))) return null;
+  const out = { id, name: String(src.name || id).slice(0, 16), bars };
+  for (const k of ALL_KEYS) {
+    const a = ok(src[k]) ? src[k] : null;
+    if (NOTE_KEYS.includes(k)) out[k] = a ? a.map(v => (v === null || v === undefined || !Number.isFinite(+v)) ? null : Math.round(clampN(v, -12, 40, 0))) : arr(n, () => null);
+    else out[k] = a ? a.map(v => clampN(v, 0, 1, 0)) : arr(n, () => 0);
+  }
+  return out;
 }
 function cleanAuto(a) {
   if (!Array.isArray(a)) return [];
@@ -129,7 +159,8 @@ function cleanAuto(a) {
 function normalize(s) {
   const d = structuredClone(DEFAULT), out = d;
   if (!s || typeof s !== 'object') return d;
-  for (const k of ['name', 'bpm', 'transpose', 'seed', 'loop', 'fill', 'hatRoll', 'swing', 'humanize', 'scale', 'engine', 'bassType']) if (s[k] !== undefined) out[k] = s[k];
+  for (const k of ['name', 'bpm', 'transpose', 'seed', 'loop', 'fill', 'hatRoll', 'swing', 'humanize', 'scale', 'engine', 'bassType', 'cowType', 'leadType', 'keysType', 'voxType', 'chord']) if (s[k] !== undefined) out[k] = s[k];
+  if (s.kit && typeof s.kit === 'object') Object.assign(out.kit, s.kit);
   for (const k of ['mixdb', 'pan', 'mute', 'solo', 'k']) if (s[k] && typeof s[k] === 'object') Object.assign(out[k], s[k]);
   if (s.eq && typeof s.eq === 'object') for (const tr of TRK) if (s.eq[tr.id] && typeof s.eq[tr.id] === 'object') {
     const e = s.eq[tr.id]; out.eq[tr.id] = { lo: clampN(e.lo, -12, 12, 0), mid: clampN(e.mid, -12, 12, 0), hi: clampN(e.hi, -12, 12, 0), hp: clampN(e.hp, 20, 2000, 20), lp: clampN(e.lp, 500, 20000, 20000) };
@@ -143,7 +174,8 @@ function normalize(s) {
   if (pats) out.patterns = pats;
   const ids = out.patterns.map(x => x.id);
   if (Array.isArray(s.sections) && s.sections.length && s.sections.every(x => x && KIND_KEYS.includes(x.kind) && x.bars >= 1 && x.layers)) {
-    out.sections = s.sections.slice(0, 64).map(x => ({ name: x.name ? String(x.name).slice(0, 24) : null, kind: x.kind, bars: Math.min(32, Math.round(x.bars)), pattern: ids.includes(x.pattern) ? x.pattern : ids[0], layers: { ...LY(0, 0, 0, 0, 0), ...x.layers } }));
+    out.sections = s.sections.slice(0, 64).map(x => ({ name: x.name ? String(x.name).slice(0, 24) : null, kind: x.kind, bars: Math.min(32, Math.round(x.bars)), pattern: ids.includes(x.pattern) ? x.pattern : ids[0],
+      car: CAR_SCENES.includes(x.car) ? x.car : 'auto', fxIn: FX_IN.includes(x.fxIn) ? x.fxIn : 'none', fxOut: FX_OUT.includes(x.fxOut) ? x.fxOut : 'none', layers: { ...LY(0, 0, 0, 0, 0), ...x.layers } }));
   } else out.sections = defaultSections().map(x => ({ ...x, pattern: ids[0] }));
   out.auto = cleanAuto(s.auto);
   out.bpm = Math.min(190, Math.max(90, +out.bpm || 140));
@@ -153,11 +185,14 @@ function normalize(s) {
   if (!SCALES[out.scale]) out.scale = 'phrygian';
   if (!ENGINES[out.engine]) out.engine = 'v6';
   if (!BASS_TYPES[out.bassType]) out.bassType = 'classic';
+  if (!COW_TYPES[out.cowType]) out.cowType = 'classic'; if (!LEAD_TYPES[out.leadType]) out.leadType = 'saw'; if (!KEYS_TYPES[out.keysType]) out.keysType = 'pad';
+  if (!VOX_TYPES[out.voxType]) out.voxType = 'aah'; if (!CHORD_MODES[out.chord]) out.chord = 'triad';
+  for (const k of KIT_KEYS) if (!KIT_TABLES[k][out.kit[k]]) out.kit[k] = DEFAULT.kit[k];
   const lr = s.loopRange, tot = out.sections.reduce((a, x) => a + x.bars, 0);
   out.loopRange = (Array.isArray(lr) && lr.length === 2 && Number.isInteger(lr[0]) && Number.isInteger(lr[1]) && lr[0] >= 0 && lr[1] > lr[0] && lr[1] <= tot) ? [lr[0], lr[1]] : null;
   if (out.loop === 'range' && !out.loopRange) out.loop = 'song';
   out.name = out.name ? String(out.name).slice(0, 40) : null;
-  out.ver = 3;
+  out.ver = 4;
   return out;
 }
 
@@ -188,7 +223,7 @@ function busGain(p, n) {
 }
 
 /* ===================================================== generator wzorów */
-function randomPattern(seed, scale = 'phrygian', bars = 2, id = 'A', name = id) {
+function randomPattern(seed, scale = 'phrygian', bars = 2, id = 'A', name = id, opts = {}) {
   const r = mulberry(seed), pick = a => a[Math.floor(r() * a.length)], pt = emptyPattern(bars, id, name);
   const weighted = (rows, sc) => rows.flatMap(n => Array(pc(n) === 0 ? 3 : pc(n) === sc[1] ? 2 : 1).fill(n));
   const sc = SCALES[scale] || SCALES.phrygian, bassPool = weighted(scaleRows(scale, 'bass'), sc), cowPool = weighted(scaleRows(scale, 'cow'), sc);
@@ -207,6 +242,22 @@ function randomPattern(seed, scale = 'phrygian', bars = 2, id = 'A', name = id) 
     const spots = [0, ...[3, 6, 8, 10, 12, 14].filter(() => r() < .45)];
     spots.forEach((s, i) => pt.bass[o + s] = i === 0 ? 0 : pick(bassPool));
     [0, 3, 6, 8, 11, 14].filter((s, i) => i === 0 || r() < .85).forEach(s => pt.cow[o + s] = pick(cowPool));
+  }
+  if (opts.full) {                                 // pełny utwór: warstwy perkusji, melodie, akordy, wokal i efekty auta
+    const leadPool = weighted(scaleRows(scale, 'lead'), sc), keysPool = weighted(scaleRows(scale, 'keys'), sc), voxPool = weighted(scaleRows(scale, 'vox'), sc);
+    for (let b = 0; b < bars; b++) {
+      const o = b * 16, odd = b % 2 === 1;
+      if (b >= 2) { for (const k of ['snare', 'rim', 'shaker', 'perc', 'lead', 'keys', 'vox', 'blow', 'burble', 'chirp', 'shift']) for (let i = 0; i < 16; i++) pt[k][o + i] = pt[k][o - 32 + i]; continue; }
+      pt.snare[o + 4] = pt.snare[o + 12] = .6; if (odd && r() < .5) pt.snare[o + 7] = .3;
+      if (r() < .55) pt.rim[o + pick([10, 14])] = .7;
+      for (let i = 0; i < 16; i += 2) pt.shaker[o + i] = .5;
+      for (let i = 0; i < 2; i++) pt.perc[o + pick([3, 6, 10, 11, 15])] = .7;
+      [0, 3, 6, 8, 10, 12, 14].filter((s, i) => i === 0 || r() < .5).forEach(s => { pt.lead[o + s] = pick(leadPool); });
+      [0, 8].filter((s, i) => i === 0 || r() < .6).forEach(s => { pt.keys[o + s] = pick(keysPool); });
+      [2, 6, 10, 14].filter(() => r() < .55).forEach(s => { pt.vox[o + s] = pick(voxPool); });
+      if (odd) { pt.blow[o + 14] = .6; if (r() < .6) pt.burble[o + 15] = .7; if (r() < .3) pt.shift[o] = .8; }
+      if (r() < .4) pt.chirp[o + pick([5, 13])] = .6;
+    }
   }
   return pt;
 }

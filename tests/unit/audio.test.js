@@ -86,9 +86,10 @@ test('automatyka: pusta lista nic nie planuje, autoTarget wskazuje właściwy w�
 
 test('silniki i rodzaje 808: kompletne tabele parametrów', () => {
   const s = load();
-  assert.deepEqual(Object.keys(s.ENGINES).sort(), ['i4', 'rotary', 'v12', 'v6', 'v8']);
+  for (const k of ['i4', 'rotary', 'v12', 'v6', 'v8']) assert.ok(s.ENGINES[k], 'silnik z v2/v3 zostaje: ' + k);
+  assert.ok(Object.keys(s.ENGINES).length >= 17);
   for (const [k, e] of Object.entries(s.ENGINES)) { for (const f of ['div', 'low', 'roll', 'rasp', 'turbo', 'drive']) assert.ok(Number.isFinite(e[f]) && e[f] >= 0, `${k}.${f}`); assert.ok(e.div > 0, k); }
   assert.equal(s.ENGINES.v6.div, 20, 'V6 zachowuje dawne f0 = obroty / 20');
   for (const [k, b] of Object.entries(s.BASS_TYPES)) for (const f of ['grit', 'decay', 'punch', 'saw']) assert.ok(Number.isFinite(b[f]), `${k}.${f}`);
-  assert.deepEqual(plain(s.BASS_TYPES.classic), { grit: 1, decay: 1, punch: 0, saw: 0 }, 'domyślny 808 brzmi jak w v2');
+  assert.deepEqual(plain(s.BASS_TYPES.classic), { grit: 1, decay: 1, punch: 0, saw: 0, fm: 0 }, 'domyślny 808 brzmi jak w v2');
 });

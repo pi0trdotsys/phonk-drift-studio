@@ -6,7 +6,7 @@ const { load, plain } = require('./load');
 test('domyślny projekt: 7 sekcji, 32 takty, 140 BPM, jeden wzór A', () => {
   const s = load();
   assert.equal(s.P.bpm, 140);
-  assert.equal(s.P.ver, 3);
+  assert.equal(s.P.ver, 4);
   assert.equal(s.P.sections.length, 7);
   assert.equal(s.totalBars(s.P), 32);
   assert.deepEqual(plain(s.P.sections.map(x => x.kind)), ['intro', 'build', 'drop', 'break', 'build', 'drop', 'outro']);
@@ -68,7 +68,7 @@ test('migracja z v2: pojedynczy wzór `pat` staje się wzorem A, a sekcje go uż
     sections: [{ name: 'Mój drop', kind: 'drop', bars: 8, layers: { drums: 1, bass: 1, cow: 1, car: 0, atm: 1 } }] };
   v2.pat.kick[0] = 1; v2.pat.bass[0] = 0; v2.pat.cow[3] = 25;
   const n = s.normalize(v2);
-  assert.equal(n.ver, 3); assert.equal(n.bpm, 128); assert.equal(n.patterns.length, 1);
+  assert.equal(n.ver, 4); assert.equal(n.bpm, 128); assert.equal(n.patterns.length, 1);
   assert.equal(n.patterns[0].id, 'A'); assert.equal(n.patterns[0].bars, 2);
   assert.equal(n.patterns[0].kick[0], 1); assert.equal(n.patterns[0].bass[0], 0); assert.equal(n.patterns[0].cow[3], 25);
   assert.equal(n.sections[0].pattern, 'A'); assert.equal(n.sections[0].name, 'Mój drop');
@@ -111,7 +111,7 @@ test('wczytuje zapisany projekt z localStorage, a uszkodzony ignoruje', () => {
 test('save zapisuje stan pod kluczem v2 (zgodność wsteczna)', () => {
   const s = load(); s.P.bpm = 150; s.save();
   assert.equal(JSON.parse(s.store['phonkStudio.v2']).bpm, 150);
-  assert.equal(JSON.parse(s.store['phonkStudio.v2']).ver, 3);
+  assert.equal(JSON.parse(s.store['phonkStudio.v2']).ver, 4);
 });
 
 test('cofnij i ponów przywracają stan', () => {
@@ -209,7 +209,7 @@ test('randomPattern: deterministyczny, poprawny w każdej skali i długości', (
 
 test('presety: poprawne tempo, tonacja, silnik, rodzaj 808 i skala', () => {
   const { PRESETS, ENGINES, BASS_TYPES, SCALES } = load();
-  assert.ok(Object.keys(PRESETS).length >= 6);
+  assert.ok(Object.keys(PRESETS).length >= 9);
   for (const [name, p] of Object.entries(PRESETS)) {
     assert.ok(p.bpm >= 90 && p.bpm <= 190, name);
     assert.ok(Math.abs(p.transpose) <= 6, name);

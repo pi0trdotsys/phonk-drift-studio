@@ -36,9 +36,9 @@ test('język: bez zapisanego wyboru obowiązuje język przeglądarki (EN dla en-
 test('język: samouczek, kontrola jakości i komunikaty też są tłumaczone', async ({ page }) => {
   await openApp(page, { lang: 'en' });
   await page.evaluate(() => window.__tut.start(0));
-  await expect(page.locator('#tut .th')).toContainText('Lesson 1 of 12');
+  await expect(page.locator('#tut .th')).toContainText('Lesson 1 of 13');
   await expect(page.locator('#tut h3')).toHaveText('How phonk drift works');
-  await page.evaluate(() => window.__tut.start(11));
+  await page.evaluate(() => window.__tut.start(12));
   await expect(page.locator('#tut .qcsum')).toContainText('All good');
   await expect(page.locator('#tut .qc li').first()).toContainText('Tempo 130–150 BPM');
   await page.keyboard.press('Escape');
@@ -76,7 +76,7 @@ test('motyw jasny: elementy, które zostają ciemne (LCD, mierniki), pozostają 
 for (const theme of ['dark', 'light']) for (const lang of ['pl', 'en']) {
   test(`dostępność (axe, motyw ${theme}, ${lang}): brak naruszeń WCAG A/AA na głównych widokach`, async ({ page }) => {
     await openApp(page, { theme, lang });
-    for (const tab of ['seq', 'bass', 'sound', 'eq', 'eng', 'sec']) {
+    for (const tab of ['seq', 'carfx', 'bass', 'lead', 'keys', 'vox', 'sound', 'eq', 'eng', 'sec']) {
       await page.click(`.tab[data-tab="${tab}"]`);
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(r.violations.map(v => `${tab}: ${v.id} (${v.nodes.length}) ${v.nodes[0].target.join(' ')}`), `zakładka ${tab}`).toEqual([]);

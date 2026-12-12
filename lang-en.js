@@ -75,7 +75,7 @@ Object.assign(DICT.en, {
   'pad.rev': 'REV', 'pad.blow': 'Blow-off', 'pad.screech': 'Tyre squeal', 'pad.pops': 'Pops', 'pad.whisper': 'Whisper', 'pad.crash': 'Crash', 'pad.hit': 'Cowbell', 'pad.hold': 'hold',
   'padtip.rev': 'Hold: the engine revs up to 7800 rpm. Release: blow-off and exhaust pops', 'padtip.blow': 'The hiss of the turbo blow-off valve', 'padtip.screech': 'Tyres squealing in a slide', 'padtip.pops': 'Exhaust pops on engine braking',
   'padtip.whisper': 'A whisper with reverb (random direction)', 'padtip.crash': 'Crash cymbal', 'padtip.hit': 'A single cowbell hit',
-  'hint.eng': 'The tachometer shows the engine revs from the track and from the REV pad. In the track the engine plays in sections with the Car layer: idle in the Intro, accelerating in the Build-up, tyre squeal in the Breakdown, driving away in the Outro. We usually turn it off in the drop because it takes up the bass range.',
+  'hint.eng': 'The tachometer shows the engine revs from the track and from the REV pad. In the track the engine plays in sections with the Car layer: idle in the Intro, accelerating in the Build-up, tyre squeal in the Breakdown, driving away in the Outro. We usually turn it off in the drop because it takes up the bass range. Every section can have its own car scene (start-up, drift, pass-by), set in the Section tab. Pick the engine (Supra, Skyline, AE86, RX-7, V8...) from the list.',
   'sec.name': 'Name', 'sec.kind': 'Type', 'sec.len': 'Length', 'sec.less': 'Fewer bars', 'sec.more': 'More bars', 'sec.pattern': 'Pattern', 'sec.layers': 'Layers', 'sec.what': 'What it does', 'sec.actions': 'Section', 'sec.options': 'Options',
   'sec.play': 'Play from this section', 'sec.loop': 'Loop', 'sec.copy': 'Copy', 'sec.dup': 'Duplicate', 'sec.del': 'Delete',
   'opt.fill': 'bass fill at the end of a drop', 'opt.roll': 'hi-hat roll every 4 bars',
@@ -98,7 +98,7 @@ Object.assign(DICT.en, {
   'share.title': 'Project link', 'share.manual': 'The browser did not allow copying automatically. Copy the link by hand:',
   'share.open.title': 'Open the project from the link?', 'share.open.body': 'The link contains the project "{name}" ({bpm} BPM, {bars} bars). Opening it replaces the current project, but you can undo it (Ctrl/⌘+Z).', 'share.open.yes': 'Open project',
   'k.space': 'Play / pause', 'k.undo': 'Undo', 'k.redo': 'Redo', 'k.copy': 'Copy, paste, duplicate the selected section', 'k.move': 'Move the selected section left or right', 'k.zoom': 'Timeline zoom (on a touch screen: two fingers)',
-  'k.rev': 'Hold: rev the engine (REV)', 'k.fx': 'Effects: blow-off, tyre squeal, pops, whisper, crash, cowbell', 'k.grid': 'Sequencer: arrows, Space = toggle a step, V = step velocity', 'k.fine': 'Fine moves of knobs and faders',
+  'k.rev': 'Hold: rev the engine (REV)', 'k.fx': 'Pads: blow-off, tyre squeal, pops, gear shift, burble, start-up, pass-by and other car effects, whisper, crash, cowbell', 'k.grid': 'Sequencer: arrows, Space = toggle a step, V = step velocity', 'k.fine': 'Fine moves of knobs and faders',
 
   'tut.title': 'Tutorial', 'tut.lesson': 'Lesson {i} of {n}', 'tut.done': '✓ done', 'tut.close': 'Close the tutorial', 'tut.prev': 'Back', 'tut.next': 'Next', 'tut.finish': 'Finish', 'tut.ok': 'Done.', 'tut.finished': 'Tutorial finished. Good luck!',
   'qc.allok': 'All good. The track follows the rules of the genre.', 'qc.some': '{n} of {total} rules met.', 'qc.note': 'These are not rigid rules. Phonk likes to break them, but do it on purpose.', 'qc.pass': 'Passed', 'qc.fail': 'Needs work',
@@ -119,7 +119,7 @@ Object.assign(DICT.en, {
   'qc.master.t': 'Master no higher than 0 dB', 'qc.master.h': 'Leave headroom. The export normalises to -1 dBFS anyway.',
   'qc.dropcar.t': 'The Car layer is off in drops', 'qc.dropcar.h': 'The engine overlaps the bass range. Keep it for the intro, build-up, breakdown and outro.',
 
-  'les.intro.title': 'How phonk drift works', 'les.intro.body': `<p>Phonk drift is a <b>dark, hypnotic</b> genre: a heavy 808 bass, a repeating cowbell melody, lots of silence and car sounds. Here you build it from five layers: <b>drums, 808, cowbell, car and ambience</b>.</p>
+  'les.intro.title': 'How phonk drift works', 'les.intro.body': `<p>Phonk drift is a <b>dark, hypnotic</b> genre: a heavy 808 bass, a repeating cowbell melody, lots of silence and car sounds. Here you build it from layers: <b>drums, 808, cowbell, car and ambience</b>, then add <b>lead, keys, vocal and transitions</b> to make a full track.</p>
       <div class="why">Rule no. 1: <b>few notes, lots of character</b>. Phonk tracks keep one short phrase and only change the tension around it.</div>
       <p>This tutorial has {n} short lessons. In each one I highlight the element it is about and suggest what to do. In most lessons you can click the action button and see the effect.</p>`,
   'les.tempo.title': 'Tempo and key', 'les.tempo.act': 'Set 140 BPM, F minor', 'les.tempo.body': `<p>Set the <b>tempo to 130–150 BPM</b>. The standard is 140: fast enough to drive, slow enough to give the bass room.</p>
@@ -159,4 +159,54 @@ Object.assign(DICT.en, {
       <div class="why"><b>Copyright:</b> every sound here is synthesised, so there are no one else's samples in it. For your own car recordings use only ones you have the rights to.</div>
       <p>Save the project (<b>File → Save project</b>) or copy the <b>project link</b>: the whole track fits in the address, so you can send it to someone.</p>`,
   'les.qc.title': 'Quality check', 'les.qc.body': '',
+  /* ===== v4: sound library, new tracks, engines, transitions ===== */
+  'trk.lead': 'Lead', 'trk.keys': 'Keys', 'trk.vox': 'Vocal', 'trk.fx': 'Transitions', 'trk.fx.short': 'FX',
+  'tab.carfx': 'Car FX', 'tab.lead': 'Lead', 'tab.keys': 'Keys', 'tab.vox': 'Vocal',
+  'drum.snare': 'Snare', 'drum.rim': 'Rimshot', 'drum.shaker': 'Shaker', 'drum.perc': 'Percussion',
+  'cfx.blow': 'Blow-off', 'cfx.burble': 'Burble', 'cfx.chirp': 'Tyre chirp', 'cfx.shift': 'Gear shift',
+  'hint.carfx': 'Car effects played in rhythm: turbo blow-off, a burst of exhaust pops, a short tyre chirp and a gear shift. Step velocity works as in the sequencer. They play in sections with the Car layer on.',
+  'hint.lead': 'The lead melody above the cowbell. A note lasts until the next one. Less is more: 3–6 notes per bar, ideally a phrase that answers the cowbell. Pick the sound in the Sound tab.',
+  'hint.keys': 'Every note becomes a chord built from degrees of the chosen scale (set the chord type in the Sound tab). A note lasts until the next one. One or two chords per bar are enough.',
+  'hint.vox': 'A synthesised voice (formants). Short phrases sound like a vocal sample, long notes like a choir. "Chop" cuts the voice into short hits.',
+  'dev.kit': 'Drum kit', 'dev.lead': 'Lead', 'dev.keys': 'Keys', 'dev.vox': 'Vocal',
+  'kit.kick': 'Kick', 'kit.snare': 'Snare', 'kit.clap': 'Clap', 'kit.hat': 'Hi-hat', 'kit.perc': 'Percussion',
+  'kick.classic': 'Classic', 'kick.punch': 'Punch', 'kick.deep': 'Deep', 'kick.hard': 'Hard', 'kick.soft': 'Soft',
+  'snare.tight': 'Tight', 'snare.snap': 'Snap', 'snare.dark': 'Dark', 'snare.trap': 'Trap',
+  'clap.classic': 'Classic', 'clap.tight': 'Tight', 'clap.wide': 'Wide', 'clap.trap': 'Trap',
+  'hat.crisp': 'Crisp', 'hat.dark': 'Dark', 'hat.metal': 'Metallic', 'hat.air': 'Airy',
+  'perc.tom': 'Tom', 'perc.conga': 'Conga', 'perc.bongo': 'Bongo', 'perc.block': 'Block',
+  'bass.dist': 'Distorted', 'bass.boom': 'Boom', 'bass.reese': 'Reese', 'bass.fm': 'FM',
+  'bass.dist.tip': 'Heavily distorted: audible even on small speakers', 'bass.boom.tip': 'A kick and 808 hybrid: the pitch falls from a high tone, a heavy hit', 'bass.reese.tip': 'Three detuned saws with a moving filter: a wide, dark bass', 'bass.fm.tip': 'A sine with a metallic clank at the start of the note',
+  'cow.type': 'Cowbell type', 'cow.classic': 'Classic', 'cow.dark': 'Dark', 'cow.bright': 'Bright', 'cow.bell': 'Bell', 'cow.wood': 'Wood', 'cow.ring': 'Ringing',
+  'lead.type': 'Lead type', 'lead.saw': 'Saw', 'lead.square': 'Square', 'lead.pluck': 'Pluck', 'lead.bell': 'Bell', 'lead.sine': 'Sine', 'lead.scream': 'Scream',
+  'keys.type': 'Keys type', 'keys.pad': 'Pad', 'keys.epiano': 'E-piano', 'keys.organ': 'Organ', 'keys.strings': 'Strings', 'keys.stab': 'Stab',
+  'vox.type': 'Voice type', 'vox.aah': 'Aah', 'vox.ooh': 'Ooh', 'vox.eeh': 'Eeh', 'vox.chop': 'Chop',
+  'chord.label': 'Chord', 'chord.single': 'Single note', 'chord.power': 'Power chord', 'chord.triad': 'Triad', 'chord.seventh': 'Seventh', 'chord.sus': 'Sus',
+  'k.gate': 'Length', 'tip.k.gate': 'How long a note is held relative to its length on the grid', 'tip.k.sdelay': 'Amount of ping-pong delay on this track', 'tip.k.sverb': 'Amount of reverb on this track',
+  'eng.grp.jp': 'Japanese', 'eng.grp.us': 'American', 'eng.grp.eu': 'European', 'eng.grp.gen': 'Generic',
+  'eng.ae86': 'Toyota AE86 · 4A-GE (I4)', 'eng.ae86.tip': 'The naturally aspirated four-cylinder from Initial D: thin, tearing, high revs',
+  'eng.sr20': 'Nissan Silvia · SR20DET (turbo I4)', 'eng.sr20.tip': 'The drift classic: a turbo four with hiss and quick pops',
+  'eng.k20': 'Honda · K20 VTEC (I4)', 'eng.k20.tip': 'Around 5800 rpm the second cam profile kicks in and the sound suddenly brightens',
+  'eng.rb26': 'Nissan Skyline GT-R · RB26DETT (twin-turbo I6)', 'eng.rb26.tip': 'A smooth, heavy straight-six with twin turbos and strong pops',
+  'eng.jz2': 'Toyota Supra · 2JZ-GTE (turbo I6)', 'eng.jz2.tip': 'The legend: a full, velvety straight-six with a turbo',
+  'eng.vr38': 'Nissan GT-R R35 · VR38DETT (twin-turbo V6)', 'eng.vr38.tip': 'A modern V6 with two turbines: thick, technical, decisive',
+  'eng.b13': 'Mazda RX-7 · 13B (rotary)', 'eng.b13.tip': 'Twin-rotor: rough, high-pitched, with very loud pops',
+  'eng.ej20': 'Subaru Impreza · EJ20 (boxer)', 'eng.ej20.tip': 'The uneven boxer burble, a distinctive firing rhythm',
+  'eng.ls3': 'Chevrolet Camaro · LS3 (V8)', 'eng.ls3.tip': 'A low, deep American V8 with an irregular rumble',
+  'eng.v8flat': 'Ferrari · flat-plane V8', 'eng.v8flat.tip': 'Flat-plane crank: a high, tearing scream instead of a rumble',
+  'eng.flat6': 'Porsche 911 · flat-six', 'eng.flat6.tip': 'The characteristic dry sound of a six-cylinder boxer',
+  'eng.v10': 'Lamborghini · V10', 'eng.v10.tip': 'High, tight and sharp, like a small V12',
+  'pad.shift': 'Gear shift', 'pad.burble': 'Burble', 'pad.chirp': 'Tyre chirp', 'pad.flutter': 'Flutter', 'pad.burnout': 'Burnout', 'pad.handbrake': 'Handbrake', 'pad.start': 'Start-up', 'pad.passby': 'Pass-by',
+  'padtip.shift': 'A gearbox clunk, a hiss and a kick in the revs', 'padtip.burble': 'A burst of exhaust pops', 'padtip.chirp': 'A short tyre chirp as the grip returns', 'padtip.flutter': 'Turbo flutter when you lift off the throttle',
+  'padtip.burnout': 'Tyre smoke: a rubbery squeal and hiss', 'padtip.handbrake': 'Handbrake ratchet and a rear slide', 'padtip.start': 'Starter motor, ignition, a rev blip and idle', 'padtip.passby': 'A car driving past with the Doppler effect',
+  'sec.car': 'Car scene', 'sec.fx': 'Transitions', 'sec.fxin': 'Effect when the section starts', 'sec.fxout': 'Effect at the end of the section',
+  'scene.auto': 'Automatic (by section type)', 'scene.idle': 'Idle', 'scene.start': 'Start-up', 'scene.cruise': 'Cruising', 'scene.pull': 'Acceleration', 'scene.drift': 'Drift', 'scene.passby': 'Pass-by',
+  'fxin.none': 'In: none', 'fxin.impact': 'In: impact', 'fxin.crash': 'In: crash', 'fxin.down': 'In: downlifter', 'fxin.boom': 'In: boom',
+  'fxout.none': 'Out: none', 'fxout.riser': 'Out: riser', 'fxout.reverse': 'Out: reverse swell', 'fxout.roll': 'Out: snare roll',
+  'les.full.title': 'A full track: every layer',
+  'les.full.act': 'Load a full track',
+  'les.full.body': `<p>So far you have built the skeleton. Now add what turns it into a <b>finished, original track</b>:</p>
+      <ul><li><b>Lead</b> and <b>Keys</b>: a melody and chords in the tabs of the same name (sound and chord type in the Sound tab)</li><li><b>Vocal</b>: a synthesised voice, "chop" sounds like a chopped sample</li><li><b>Transitions</b>: in the Section panel pick an effect for the start (impact, downlifter, boom) and the end (riser, reverse swell, snare roll)</li><li><b>Car scene</b>: every section can have its own engine run: start-up, acceleration, drift, pass-by</li><li><b>Engine</b>: Supra, Skyline, RX-7, AE86, V8... each sounds different</li></ul>
+      <div class="why">Rule: <b>one thing in the foreground at a time</b>. When the lead plays, the cowbell drops back; in the breakdown only keys and voice remain.</div>
+      <p>The "full track" presets in the library show how all the layers fit together.</p>`,
 });

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, plain } = require('./load');
-const S = () => load(['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'state.js', 'share.js']);
+const S = () => load(['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'voices.js', 'state.js', 'share.js']);
 
 test('link: projekt przechodzi tam i z powrotem bez zmian', async () => {
   const s = S(); s.P.name = 'Zażółć gęślą jaźń'; s.P.patterns.push(s.randomPattern(9, 'harmonic', 4, 'B')); s.P.auto = [{ param: 'mlp', points: [[0, 0], [8, 1]] }]; s.P.loopRange = [4, 8];
@@ -39,7 +39,7 @@ test('link: kod bez kompresji (j) też działa, a stary projekt v2 jest migrowan
   delete v2.pat.id; delete v2.pat.name; delete v2.pat.bars;
   const code = 'j' + Buffer.from(JSON.stringify(v2)).toString('base64url');
   const n = s.normalize(await s.decodeShare(code));
-  assert.equal(n.bpm, 141); assert.equal(n.patterns[0].id, 'A'); assert.equal(n.ver, 3);
+  assert.equal(n.bpm, 141); assert.equal(n.patterns[0].id, 'A'); assert.equal(n.ver, 4);
 });
 
 test('shareCodeFromHash: wyciąga kod z fragmentu adresu', () => {
