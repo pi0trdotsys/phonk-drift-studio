@@ -90,14 +90,14 @@ function setLoopRange(a, b, activate) {
 }
 
 /* ---- zoom */
-function setZoom(z, anchorX) {
+function setZoom(z, anchorX, scrollTo) {
   z = clamp(z, ZMIN, ZMAX); if (Math.abs(z - ZOOM) < .01) return;
   const sc = $('#arrScroll'), ax = anchorX === undefined ? sc.clientWidth / 2 : anchorX, bar = (sc.scrollLeft + ax) / ZOOM;
   ZOOM = z;
   if (zoomJob) cancelAnimationFrame(zoomJob.id);
-  zoomJob = { bar, ax, id: requestAnimationFrame(() => { const j = zoomJob; zoomJob = null; renderArrangement(); sc.scrollLeft = Math.max(0, j.bar * ZOOM - j.ax); }) };
+  zoomJob = { bar, ax, to: scrollTo, id: requestAnimationFrame(() => { const j = zoomJob; zoomJob = null; renderArrangement(); sc.scrollLeft = j.to !== undefined ? j.to : Math.max(0, j.bar * ZOOM - j.ax); }) };
 }
-function zoomFit() { const sc = $('#arrScroll'); setZoom((sc.clientWidth - 24) / (totalBars(P) + 1)); sc.scrollLeft = 0; }
+function zoomFit() { const sc = $('#arrScroll'); setZoom((sc.clientWidth - 24) / (totalBars(P) + 1), undefined, 0); sc.scrollLeft = 0; }
 
 /* ---- renderowanie */
 function renderArrangement() {
