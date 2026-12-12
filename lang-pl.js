@@ -79,7 +79,7 @@ Object.assign(DICT.pl, {
   'pad.rev': 'REV', 'pad.blow': 'Blow-off', 'pad.screech': 'Pisk opon', 'pad.pops': 'Strzały', 'pad.whisper': 'Szept', 'pad.crash': 'Crash', 'pad.hit': 'Cowbell', 'pad.hold': 'przytrzymaj',
   'padtip.rev': 'Przytrzymaj: silnik rozkręca się do 7800 obr/min. Puść: blow-off i strzały', 'padtip.blow': 'Syk zaworu upustowego turbo', 'padtip.screech': 'Pisk opon w poślizgu', 'padtip.pops': 'Strzały z wydechu przy hamowaniu silnikiem',
   'padtip.whisper': 'Szept z pogłosem (kierunek losowy)', 'padtip.crash': 'Talerz crash', 'padtip.hit': 'Pojedyncze uderzenie cowbella',
-  'hint.eng': 'Obrotomierz pokazuje obroty silnika z utworu i z pada REV. W utworze silnik gra w sekcjach z warstwą „Auto": bieg jałowy w Intro, przyspieszanie w Build-upie, pisk opon w Przerwie, odjazd w Outro. W dropie zwykle go wyłączamy, bo zajmuje pasmo basu.',
+  'hint.eng': 'Obrotomierz pokazuje obroty silnika z utworu i z pada REV. W utworze silnik gra w sekcjach z warstwą „Auto": bieg jałowy w Intro, przyspieszanie w Build-upie, pisk opon w Przerwie, odjazd w Outro. W dropie zwykle go wyłączamy, bo zajmuje pasmo basu. Każda sekcja może mieć własną scenę auta (rozruch, drift, przejazd obok), wybierzesz ją w zakładce Sekcja. Rodzaj silnika (Supra, Skyline, AE86, RX-7, V8...) wybierasz z listy.',
   'sec.name': 'Nazwa', 'sec.kind': 'Rodzaj', 'sec.len': 'Długość', 'sec.less': 'Mniej taktów', 'sec.more': 'Więcej taktów', 'sec.pattern': 'Wzór', 'sec.layers': 'Warstwy', 'sec.what': 'Co robi', 'sec.actions': 'Sekcja', 'sec.options': 'Opcje',
   'sec.play': 'Graj od tej sekcji', 'sec.loop': 'Pętla', 'sec.copy': 'Kopiuj', 'sec.dup': 'Duplikuj', 'sec.del': 'Usuń',
   'opt.fill': 'fill basu na końcu dropu', 'opt.roll': 'rolka hi-hatów co 4 takty',
@@ -105,7 +105,7 @@ Object.assign(DICT.pl, {
   'share.title': 'Link do projektu', 'share.manual': 'Przeglądarka nie pozwoliła skopiować automatycznie. Skopiuj link ręcznie:',
   'share.open.title': 'Otworzyć projekt z linku?', 'share.open.body': 'Link zawiera projekt „{name}" ({bpm} BPM, {bars} taktów). Otwarcie zastąpi bieżący projekt, ale możesz to cofnąć (Ctrl/⌘+Z).', 'share.open.yes': 'Otwórz projekt',
   'k.space': 'Odtwarzanie / pauza', 'k.undo': 'Cofnij', 'k.redo': 'Ponów', 'k.copy': 'Kopiuj, wklej, duplikuj zaznaczoną sekcję', 'k.move': 'Przesuń zaznaczoną sekcję w lewo lub w prawo', 'k.zoom': 'Zoom osi czasu (na ekranie dotykowym: dwa palce)',
-  'k.rev': 'Przytrzymaj: rozkręć silnik (REV)', 'k.fx': 'Efekty: blow-off, pisk opon, strzały, szept, crash, cowbell', 'k.grid': 'Sekwencer: strzałki, Spacja = przełącz krok, V = głośność kroku', 'k.fine': 'Precyzyjne ruchy knobów i suwaków',
+  'k.rev': 'Przytrzymaj: rozkręć silnik (REV)', 'k.fx': 'Pady: blow-off, pisk opon, strzały, zmiana biegu, bulgot, rozruch, przejazd i inne efekty auta, szept, crash, cowbell', 'k.grid': 'Sekwencer: strzałki, Spacja = przełącz krok, V = głośność kroku', 'k.fine': 'Precyzyjne ruchy knobów i suwaków',
 
   /* samouczek */
   'tut.title': 'Samouczek', 'tut.lesson': 'Lekcja {i} z {n}', 'tut.done': '✓ zrobione', 'tut.close': 'Zamknij samouczek', 'tut.prev': 'Wstecz', 'tut.next': 'Dalej', 'tut.finish': 'Zakończ', 'tut.ok': 'Gotowe.', 'tut.finished': 'Samouczek ukończony. Powodzenia!',
@@ -127,7 +127,7 @@ Object.assign(DICT.pl, {
   'qc.master.t': 'Master nie powyżej 0 dB', 'qc.master.h': 'Zostaw zapas (headroom). Eksport i tak normalizuje do -1 dBFS.',
   'qc.dropcar.t': 'W dropie nie gra warstwa „Auto"', 'qc.dropcar.h': 'Silnik wchodzi w pasmo basu. Zostaw go na intro, build-up, przerwę i outro.',
 
-  'les.intro.title': 'Jak działa phonk drift', 'les.intro.body': `<p>Phonk drift to <b>ciemny, hipnotyczny</b> gatunek: ciężki bas 808, powtarzalna melodia z cowbella, dużo ciszy i dźwięki aut. Tutaj złożysz go z pięciu warstw: <b>bębny, 808, cowbell, auto i klimat</b>.</p>
+  'les.intro.title': 'Jak działa phonk drift', 'les.intro.body': `<p>Phonk drift to <b>ciemny, hipnotyczny</b> gatunek: ciężki bas 808, powtarzalna melodia z cowbella, dużo ciszy i dźwięki aut. Tutaj złożysz go z warstw: <b>bębny, 808, cowbell, auto i klimat</b>, a potem dodasz <b>lead, klawisze, wokal i przejścia</b>, żeby powstał pełny utwór.</p>
       <div class="why">Zasada nr 1: <b>mało nut, dużo charakteru</b>. Utwory phonku trzymają jedną krótką frazę i zmieniają tylko napięcie wokół niej.</div>
       <p>Ten samouczek ma {n} krótkich lekcji. W każdej podświetlę element, którego dotyczy, i podpowiem, co zrobić. Przy większości lekcji możesz kliknąć przycisk akcji i zobaczyć efekt.</p>`,
   'les.tempo.title': 'Tempo i tonacja', 'les.tempo.act': 'Ustaw 140 BPM, F moll', 'les.tempo.body': `<p>Ustaw <b>tempo 130–150 BPM</b>. Standard to 140: wystarczająco szybko, by jechało, wystarczająco wolno, by bas miał miejsce.</p>
@@ -167,4 +167,54 @@ Object.assign(DICT.pl, {
       <div class="why"><b>Prawa autorskie:</b> wszystkie dźwięki powstają tu syntezą, więc nie ma w nich cudzych sampli. Dla własnych nagrań aut użyj tylko takich, do których masz prawa.</div>
       <p>Zapisz projekt (<b>Plik → Zapisz projekt</b>) albo skopiuj <b>link do projektu</b>: cały utwór mieści się w adresie, więc możesz go komuś wysłać.</p>`,
   'les.qc.title': 'Kontrola jakości', 'les.qc.body': '',
+  /* ===== v4: biblioteka brzmień, nowe ścieżki, silniki, przejścia ===== */
+  'trk.lead': 'Lead', 'trk.keys': 'Klawisze', 'trk.vox': 'Wokal', 'trk.fx': 'Przejścia', 'trk.fx.short': 'FX',
+  'tab.carfx': 'Efekty auta', 'tab.lead': 'Lead', 'tab.keys': 'Klawisze', 'tab.vox': 'Wokal',
+  'drum.snare': 'Snare', 'drum.rim': 'Rimshot', 'drum.shaker': 'Shaker', 'drum.perc': 'Perkusjonalia',
+  'cfx.blow': 'Blow-off', 'cfx.burble': 'Bulgot', 'cfx.chirp': 'Pisk opony', 'cfx.shift': 'Zmiana biegu',
+  'hint.carfx': 'Efekty auta zagrane w rytm: blow-off turbiny, seria strzałów z wydechu, krótki pisk opony i zmiana biegu. Siła kroku działa jak w sekwencerze. Grają w sekcjach z warstwą „Auto".',
+  'hint.lead': 'Melodia prowadząca nad cowbellem. Nuta trwa do następnej. Mniej znaczy więcej: 3–6 nut na takt, najlepiej fraza, która odpowiada cowbellowi. Rodzaj brzmienia wybierzesz w zakładce Brzmienie.',
+  'hint.keys': 'Każda nuta to akord zbudowany ze stopni wybranej skali (rodzaj akordu ustawisz w zakładce Brzmienie). Nuta trwa do następnej. Wystarczą 1–2 akordy na takt.',
+  'hint.vox': 'Syntezowany głos (formanty). Krótkie frazy brzmią jak sampel wokalny, długie nuty jak chór. „Chop" tnie głos na krótkie uderzenia.',
+  'dev.kit': 'Zestaw perkusji', 'dev.lead': 'Lead', 'dev.keys': 'Klawisze', 'dev.vox': 'Wokal',
+  'kit.kick': 'Kick', 'kit.snare': 'Snare', 'kit.clap': 'Clap', 'kit.hat': 'Hi-hat', 'kit.perc': 'Perkusjonalia',
+  'kick.classic': 'Klasyczny', 'kick.punch': 'Punch', 'kick.deep': 'Głęboki', 'kick.hard': 'Twardy', 'kick.soft': 'Miękki',
+  'snare.tight': 'Zwarty', 'snare.snap': 'Snap', 'snare.dark': 'Ciemny', 'snare.trap': 'Trap',
+  'clap.classic': 'Klasyczny', 'clap.tight': 'Zwarty', 'clap.wide': 'Szeroki', 'clap.trap': 'Trap',
+  'hat.crisp': 'Ostry', 'hat.dark': 'Ciemny', 'hat.metal': 'Metaliczny', 'hat.air': 'Powietrzny',
+  'perc.tom': 'Tom', 'perc.conga': 'Conga', 'perc.bongo': 'Bongo', 'perc.block': 'Blok',
+  'bass.dist': 'Przester', 'bass.boom': 'Boom', 'bass.reese': 'Reese', 'bass.fm': 'FM',
+  'bass.dist.tip': 'Mocno przesterowany: widoczny nawet na małych głośnikach', 'bass.boom.tip': 'Hybryda kicka i 808: wysokość opada długo z wysokiego tonu, ciężkie uderzenie', 'bass.reese.tip': 'Trzy rozstrojone piły z falującym filtrem: szeroki, mroczny bas', 'bass.fm.tip': 'Sinus z metalicznym „klankiem" na początku nuty',
+  'cow.type': 'Rodzaj cowbella', 'cow.classic': 'Klasyczny', 'cow.dark': 'Ciemny', 'cow.bright': 'Jasny', 'cow.bell': 'Dzwonek', 'cow.wood': 'Drewno', 'cow.ring': 'Dzwoniący',
+  'lead.type': 'Rodzaj leadu', 'lead.saw': 'Piła', 'lead.square': 'Prostokąt', 'lead.pluck': 'Pluck', 'lead.bell': 'Dzwon', 'lead.sine': 'Sinus', 'lead.scream': 'Krzyk',
+  'keys.type': 'Rodzaj klawiszy', 'keys.pad': 'Pad', 'keys.epiano': 'E-piano', 'keys.organ': 'Organy', 'keys.strings': 'Smyczki', 'keys.stab': 'Stab',
+  'vox.type': 'Rodzaj głosu', 'vox.aah': 'Aah', 'vox.ooh': 'Ooh', 'vox.eeh': 'Eeh', 'vox.chop': 'Chop',
+  'chord.label': 'Akord', 'chord.single': 'Pojedyncza', 'chord.power': 'Kwinta', 'chord.triad': 'Trójdźwięk', 'chord.seventh': 'Septakord', 'chord.sus': 'Sus',
+  'k.gate': 'Długość', 'tip.k.gate': 'Jak długo trzyma się nuta względem swojej długości w siatce', 'tip.k.sdelay': 'Ilość delaya (ping-pong) na tej ścieżce', 'tip.k.sverb': 'Ilość pogłosu na tej ścieżce',
+  'eng.grp.jp': 'Japońskie', 'eng.grp.us': 'Amerykańskie', 'eng.grp.eu': 'Europejskie', 'eng.grp.gen': 'Ogólne',
+  'eng.ae86': 'Toyota AE86 · 4A-GE (R4)', 'eng.ae86.tip': 'Wolnossący rzędowy czterocylindrowiec z Initial D: cienki, rwący, wysokie obroty',
+  'eng.sr20': 'Nissan Silvia · SR20DET (R4 turbo)', 'eng.sr20.tip': 'Klasyk driftu: turbo R4, syk i szybkie strzały',
+  'eng.k20': 'Honda · K20 VTEC (R4)', 'eng.k20.tip': 'Po ok. 5800 obr/min wchodzi drugi profil krzywek: dźwięk gwałtownie jaśnieje',
+  'eng.rb26': 'Nissan Skyline GT-R · RB26DETT (R6 twin-turbo)', 'eng.rb26.tip': 'Gładki, ciężki R6 z podwójnym turbo i mocnymi strzałami',
+  'eng.jz2': 'Toyota Supra · 2JZ-GTE (R6 turbo)', 'eng.jz2.tip': 'Legenda: pełny, aksamitny R6 z turbiną',
+  'eng.vr38': 'Nissan GT-R R35 · VR38DETT (V6 twin-turbo)', 'eng.vr38.tip': 'Nowoczesny V6 z dwiema turbinami: gruby, techniczny, zdecydowany',
+  'eng.b13': 'Mazda RX-7 · 13B (Wankel)', 'eng.b13.tip': 'Dwuwirnikowy: chropawy, wysoki, z bardzo głośnymi strzałami',
+  'eng.ej20': 'Subaru Impreza · EJ20 (bokser)', 'eng.ej20.tip': 'Nierówny „bulgot" boksera, charakterystyczny rytm zapłonów',
+  'eng.ls3': 'Chevrolet Camaro · LS3 (V8)', 'eng.ls3.tip': 'Niski, głęboki, amerykański V8 z nieregularnym pomrukiem',
+  'eng.v8flat': 'Ferrari · V8 flat-plane', 'eng.v8flat.tip': 'Płaski wał: wysoki, rwący wrzask zamiast pomruku',
+  'eng.flat6': 'Porsche 911 · bokser R6', 'eng.flat6.tip': 'Charakterystyczny, „suchy" dźwięk sześciocylindrowego boksera',
+  'eng.v10': 'Lamborghini · V10', 'eng.v10.tip': 'Wysoki, zwarty i ostry, jak mały V12',
+  'pad.shift': 'Zmiana biegu', 'pad.burble': 'Bulgot', 'pad.chirp': 'Pisk opony', 'pad.flutter': 'Flutter', 'pad.burnout': 'Palenie gumy', 'pad.handbrake': 'Ręczny', 'pad.start': 'Rozruch', 'pad.passby': 'Przejazd',
+  'padtip.shift': 'Stuknięcie skrzyni, syk i kopnięcie w obrotach', 'padtip.burble': 'Seria strzałów z wydechu', 'padtip.chirp': 'Krótki pisk opony przy złapaniu przyczepności', 'padtip.flutter': 'Trzepot turbiny po odpuszczeniu gazu',
+  'padtip.burnout': 'Dymienie opon: gumowy pisk i szum', 'padtip.handbrake': 'Zapadki ręcznego i poślizg tyłu', 'padtip.start': 'Rozrusznik, zapłon, przegazówka i wolne obroty', 'padtip.passby': 'Przejazd obok z efektem Dopplera',
+  'sec.car': 'Scena auta', 'sec.fx': 'Przejścia', 'sec.fxin': 'Efekt na wejściu w sekcję', 'sec.fxout': 'Efekt na końcu sekcji',
+  'scene.auto': 'Automatyczna (wg rodzaju sekcji)', 'scene.idle': 'Bieg jałowy', 'scene.start': 'Rozruch', 'scene.cruise': 'Spokojna jazda', 'scene.pull': 'Przyspieszanie', 'scene.drift': 'Drift', 'scene.passby': 'Przejazd obok',
+  'fxin.none': 'Wejście: brak', 'fxin.impact': 'Wejście: uderzenie', 'fxin.crash': 'Wejście: crash', 'fxin.down': 'Wejście: downlifter', 'fxin.boom': 'Wejście: boom',
+  'fxout.none': 'Koniec: brak', 'fxout.riser': 'Koniec: riser', 'fxout.reverse': 'Koniec: odwrócony pogłos', 'fxout.roll': 'Koniec: werbel narastający',
+  'les.full.title': 'Pełny utwór: wszystkie ścieżki',
+  'les.full.act': 'Wczytaj pełny utwór',
+  'les.full.body': `<p>Do tej pory budowałeś szkielet. Teraz dodaj to, co robi z niego <b>gotowy, oryginalny kawałek</b>:</p>
+      <ul><li><b>Lead</b> i <b>Klawisze</b>: melodia i akordy w zakładkach o tych nazwach (rodzaj brzmienia i akordu w zakładce Brzmienie)</li><li><b>Wokal</b>: syntezowany głos, „chop" brzmi jak pocięty sampel</li><li><b>Przejścia</b>: w panelu sekcji wybierz efekt na wejściu (uderzenie, downlifter, boom) i na końcu (riser, odwrócony pogłos, narastający werbel)</li><li><b>Scena auta</b>: każda sekcja może mieć inny przebieg silnika: rozruch, przyspieszanie, drift, przejazd obok</li><li><b>Silnik</b>: Supra, Skyline, RX-7, AE86, V8... każdy brzmi inaczej</li></ul>
+      <div class="why">Zasada: <b>jedna rzecz naraz na pierwszym planie</b>. Gdy gra lead, cowbell schodzi do tła; w przerwie zostają klawisze i głos.</div>
+      <p>Presety „full track" w bibliotece pokazują gotowe połączenie wszystkich ścieżek.</p>`,
 });

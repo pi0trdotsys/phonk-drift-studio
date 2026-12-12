@@ -55,6 +55,8 @@ const LESSONS = [
   { id: 'sound', tab: 'sound', target: '#pane', check: () => P.k.unsettle >= .8,
     act: () => { snap(); P.k.unsettle = 1.4; if (G) applyParams(G); save(); renderEditor(); } },
   { id: 'vary', target: '#arrPanel', check: () => P.patterns.length > 1 || P.auto.length > 0 || !!P.loopRange },
+  { id: 'full', tab: 'sound', target: '#pane', check: () => P.sections.some(s => ['lead', 'keys', 'vox'].some(k => s.layers[k] && patOfSec(P, s)[k].some(n => n !== null && n !== undefined))),
+    act: () => { applyPreset('Neon AE86 – full track (142)'); } },
   { id: 'mix', target: '#mixer', check: () => P.mixdb.master <= 0 && !TRK.some(x => P.mute[x.id] || P.solo[x.id]) },
   { id: 'export', target: '#btnExport', check: () => !!tutFlags.exported },
   { id: 'qc', target: null, qc: true, check: () => qualityChecks().every(c => c.ok) },

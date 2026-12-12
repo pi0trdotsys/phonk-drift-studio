@@ -27,12 +27,13 @@ async function open(lang, theme, viewport, scale = 2, touch = false) {
   await page.waitForFunction(() => window.__studio && document.querySelector('.clip'));
   return { ctx, page };
 }
-/** A project that shows the v3 features: a second pattern, automation lane, loop range. */
+/** A project that shows the v4 features: a full track with every layer, automation lane, loop range. */
 const showcase = page => page.evaluate(() => {
-  const S = window.__studio, P = S.P;
+  const S = window.__studio;
+  window.applyPreset('Neon AE86 – full track (142)');
+  const P = S.P;
   P.auto = [{ param: 'mlp', points: [[0, 0.25], [8, 0.3], [14, 1], [32, 1], [40, 0.45], [46, 0.45]] }];
-  P.swing = 14; P.humanize = 20; P.engine = 'v8'; P.bassType = 'growl';
-  P.loopRange = [8, 16];
+  P.humanize = 20; P.loopRange = [8, 16];
   S.refreshAll();
 });
 const shot = (page, dir, name) => page.screenshot({ path: path.join(outRoot, dir, name) });
@@ -47,7 +48,7 @@ try {
     await shot(page, lang, '01-overview.png');                      // main view while playing
     await page.click('#btnStop');
 
-    await page.click('.tab[data-tab="bass"]'); await wait(300);
+    await page.click('.tab[data-tab="lead"]'); await wait(300);
     await shot(page, lang, '02-piano-roll.png');
 
     await page.click('.tab[data-tab="eq"]'); await wait(300);
@@ -60,8 +61,15 @@ try {
 
     await page.evaluate(() => window.__tut.start(3)); await wait(500);
     await shot(page, lang, '05-tutorial.png');
+    await page.evaluate(() => window.__tut.close && window.__tut.close()); await wait(200);
+    await page.click('.tab[data-tab="sound"]'); await wait(300);
+    await shot(page, lang, '09-sound-library.png');
+    await page.locator('.sec[data-i="2"]').click(); await page.click('.tab[data-tab="sec"]'); await wait(300);
+    await shot(page, lang, '10-transitions.png');
+    await page.click('.tab[data-tab="carfx"]'); await wait(300);
+    await shot(page, lang, '11-car-fx.png');
 
-    await page.evaluate(() => { window.__studio.P.k.sc = 0; window.__tut.start(11); }); await wait(500);
+    await page.evaluate(() => { window.__studio.P.k.sc = 0; window.__tut.start(12); }); await wait(500);
     await shot(page, lang, '06-quality-check.png');
     await ctx.close();
 

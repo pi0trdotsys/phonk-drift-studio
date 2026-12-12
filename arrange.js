@@ -30,21 +30,30 @@ function drawClip(cv, w, h, tr, sec) {
     for (let b = 0; b < bars; b++) for (let s = 0; s < 16; s++) {
       const x = b * bw + s * bw / 16, sw = Math.max(1, bw / 16 - .7);
       if (sec.kind === 'build') { const f = (b + s / 16) / bars, hh = 2 + f * (h - 3); c.fillStyle = ink + '.42)'; c.fillRect(x, h - hh, sw, hh); continue; }
-      const pi = (b % pt.bars) * 16 + s, k = pt.kick[pi], cl = pt.clap[pi], hh2 = pt.hat[pi];
+      const pi = (b % pt.bars) * 16 + s, k = pt.kick[pi], cl = Math.max(pt.clap[pi], pt.snare[pi] || 0), hh2 = Math.max(pt.hat[pi], (pt.shaker[pi] || 0) * .8);
       if (k > 0) { c.fillStyle = ink + (.2 + .3 * k) + ')'; c.fillRect(x, h * .3, sw, h * .7); } else if (cl > 0) { c.fillStyle = ink + (.2 + .3 * cl) + ')'; c.fillRect(x, h * .5, sw, h * .5); } else if (hh2 > 0) { c.fillStyle = ink + (.15 + .3 * hh2) + ')'; c.fillRect(x, h * .8, sw, h * .2); }
     }
-  } else if (tr === 'bass' || tr === 'cow') {
+  } else if (NOTE_KEYS.includes(tr)) {
     const rows = scaleRows(P.scale, tr), arrN = pt[tr], rh = h / rows.length; c.fillStyle = ink + '.42)';
     for (let b = 0; b < bars; b++) for (let s = 0; s < 16; s++) {
       const o = (b % pt.bars) * 16, n = arrN[o + s]; if (n === null || n === undefined) continue;
       const r = rows.indexOf(n); if (r < 0) continue;
-      let len = 1; if (tr === 'bass') for (let j = s + 1; j < 16 && (arrN[o + j] === null || arrN[o + j] === undefined); j++) len++;
+      let len = 1; if (tr !== 'cow') for (let j = s + 1; j < 16 && (arrN[o + j] === null || arrN[o + j] === undefined); j++) len++;
       c.fillRect(b * bw + s * bw / 16, r * rh, Math.max(1, len * bw / 16 - .7), Math.max(1.5, rh - .5));
+    }
+  } else if (tr === 'fx') {
+    c.fillStyle = ink + '.5)'; const bw1 = bw;
+    if (sec.fxIn && sec.fxIn !== 'none') { c.fillRect(0, h * .2, Math.max(3, Math.min(bw1 * .5, 10)), h * .8); }
+    if (sec.fxOut && sec.fxOut !== 'none') {
+      const L = Math.min(sec.bars, sec.fxOut === 'riser' ? 2 : 1) * bw1, x0 = w - L;
+      if (sec.fxOut === 'roll') { for (let i = 0; i < 14; i++) { const u = i / 14, x = x0 + L * (1 - Math.pow(1 - u, 1.6)); c.fillRect(x, h * (.9 - .6 * u), 1.5, h * (.6 * u + .1)); } }
+      else { c.beginPath(); c.moveTo(x0, h); for (let x = 0; x <= L; x += 1.5) { const u = x / L; c.lineTo(x0 + x, h - h * .9 * (sec.fxOut === 'reverse' ? Math.pow(u, 2.2) : u * u)); } c.lineTo(w, h); c.closePath(); c.fill(); }
     }
   } else {
     const A = ATM[sec.kind]; c.fillStyle = ink + '.42)';
+    const sc = tr === 'car' ? carScene({ P }, sec) : null;
     c.beginPath(); c.moveTo(0, h);
-    for (let x = 0; x <= w; x += 1.5) { const u = x / w, v = tr === 'car' ? carCurve(sec, u) : interp(A.d, u) * .8 + interp(A.s, u) * .15; c.lineTo(x, h - clamp(v, 0, 1) * h * .95); }
+    for (let x = 0; x <= w; x += 1.5) { const u = x / w, v = tr === 'car' ? (() => { const q = sc.fn(Math.min(u * (sec.bars * beatOf(P) * 4), sc.len)); return q.rpm / 9000 * (.35 + .65 * Math.min(1, q.amp)); })() : interp(A.d, u) * .8 + interp(A.s, u) * .15; c.lineTo(x, h - clamp(v, 0, 1) * h * .95); }
     c.lineTo(w, h); c.closePath(); c.fill();
   }
 }

@@ -6,9 +6,9 @@ test('ładuje się bez błędów i pokazuje układ DAW', async ({ page }) => {
   const errors = await openApp(page);
   await expect(page).toHaveTitle('Phonk Drift Studio');
   await expect(page.locator('.menus .mn')).toHaveCount(5);
-  await expect(page.locator('.ah-trk')).toHaveCount(5);
+  await expect(page.locator('.ah-trk')).toHaveCount(9);
   await expect(page.locator('.sec')).toHaveCount(7);
-  await expect(page.locator('.strip')).toHaveCount(6);           // 5 ścieżek + master
+  await expect(page.locator('.strip')).toHaveCount(10);          // 9 ścieżek + master
   await expect(page.locator('#bpm')).toHaveValue('140');
   await expect(page.locator('#key')).toHaveValue('0');
   expect(errors).toEqual([]);
@@ -83,8 +83,8 @@ test('mikser: mute, solo i fader z klawiatury', async ({ page }) => {
 
 test('zakładki edytora: Brzmienie, Silnik i Sekcja się renderują', async ({ page }) => {
   await openApp(page);
-  await page.click('.tab[data-tab="sound"]'); await expect(page.locator('#pane .knob')).toHaveCount(8);
-  await page.click('.tab[data-tab="eng"]'); await expect(page.locator('#tach')).toBeVisible(); await expect(page.locator('.pad')).toHaveCount(7);
+  await page.click('.tab[data-tab="sound"]'); await expect(page.locator('#pane .knob')).toHaveCount(17);
+  await page.click('.tab[data-tab="eng"]'); await expect(page.locator('#tach')).toBeVisible(); await expect(page.locator('.pad')).toHaveCount(15);
   await page.click('.tab[data-tab="sec"]'); await expect(page.locator('#iName')).toBeVisible();
   await page.fill('#iName', 'Mój drop'); await page.locator('#iName').blur();
   await expect(page.locator('.sec.sel b')).toHaveText('Mój drop');

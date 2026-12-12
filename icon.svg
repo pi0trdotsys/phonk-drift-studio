@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa13d"/><stop offset=".55" stop-color="#f2621f"/><stop offset="1" stop-color="#d93a1c"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe4d2"/>
+    </linearGradient>
+    <clipPath id="sq"><rect width="512" height="512" rx="115"/></clipPath>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#8a1c06" flood-opacity=".45"/></filter>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <ellipse cx="256" cy="-40" rx="330" ry="240" fill="url(#sheen)"/>
+    <!-- tarcza obrotomierza: delikatny łuk za dzwonkiem -->
+    <path d="M96 396A200 200 0 1 1 416 396" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="12" stroke-linecap="round"/>
+    <path d="M382 342A150 150 0 0 1 416 396" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="12" stroke-linecap="round"/>
+    <g filter="url(#sh)" transform="rotate(-9 256 270)">
+      <!-- uchwyt -->
+      <rect x="226" y="128" width="60" height="44" rx="14" fill="#fff"/>
+      <!-- korpus cowbella -->
+      <path d="M190 168H322Q336 168 340 182L376 340Q380 356 364 356H148Q132 356 136 340L172 182Q176 168 190 168Z" fill="url(#bell)"/>
+      <!-- otwór -->
+      <ellipse cx="256" cy="356" rx="118" ry="20" fill="#c8330f"/>
+      <ellipse cx="256" cy="353" rx="106" ry="13" fill="#8f2008" opacity=".55"/>
+      <!-- połysk korpusu -->
+      <path d="M200 188H224L196 330H168Z" fill="#fff" opacity=".7"/>
+      <path d="M226 190H236L212 328H202Z" fill="#fff" opacity=".4"/>
+      <!-- język -->
+      <circle cx="256" cy="372" r="15" fill="#fff"/>
+    </g>
+    <!-- krawędź: wewnętrzny rant jak w ikonach macOS -->
+    <rect x="1.5" y="1.5" width="509" height="509" rx="113.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>
+  </g>
+</svg>

@@ -93,7 +93,7 @@ test.describe('klawiatura', () => {
   test('sekwencer: strzałki poruszają fokusem, Spacja przełącza krok, V zmienia głośność, spacja nie startuje odtwarzania', async ({ page }) => {
     await openApp(page);
     await page.locator('.sq-c[data-k="kick"][data-i="0"]').focus();
-    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');   // kick → snare → clap
     await expect(page.locator('.sq-c[data-k="clap"][data-i="2"]')).toBeFocused();
     await page.keyboard.press('Space');
     expect((await pat0(page)).clap[2]).toBe(1);
@@ -139,7 +139,7 @@ test.describe('klawiatura', () => {
   test('zakładki: strzałki przełączają zakładki, a menu obsługuje klawiaturę', async ({ page }) => {
     await openApp(page);
     await page.locator('.tab[data-tab="seq"]').focus(); await page.keyboard.press('ArrowRight');
-    await expect(page.locator('.tab[data-tab="bass"]')).toHaveClass(/on/); await expect(page.locator('.tab[data-tab="bass"]')).toBeFocused();
+    await expect(page.locator('.tab[data-tab="carfx"]')).toHaveClass(/on/); await expect(page.locator('.tab[data-tab="carfx"]')).toBeFocused();
     await page.locator('.mn > button').first().focus(); await page.keyboard.press('ArrowDown');
     await expect(page.locator('.mn.open')).toHaveCount(1); await expect(page.locator('.mn.open .dd button').first()).toBeFocused();
     await page.keyboard.press('Escape'); await expect(page.locator('.mn.open')).toHaveCount(0);
@@ -341,10 +341,10 @@ test.describe('automatyka, EQ, silniki, brzmienia', () => {
     await page.click('#btnStop');
   });
 
-  test('EQ: pięć ścieżek po pięć regulatorów, zmiany trafiają do węzłów audio', async ({ page }) => {
+  test('EQ: dziewięć ścieżek po pięć regulatorów, zmiany trafiają do węzłów audio', async ({ page }) => {
     await openApp(page);
     await page.click('.tab[data-tab="eq"]');
-    await expect(page.locator('.eqdev')).toHaveCount(5); await expect(page.locator('.eqdev .knob')).toHaveCount(25);
+    await expect(page.locator('.eqdev')).toHaveCount(9); await expect(page.locator('.eqdev .knob')).toHaveCount(45);
     await page.evaluate(() => window.__studio.play(0)); await page.waitForFunction(() => window.__studio.G);
     const bassEq = page.locator('.eqdev').nth(1);
     const lo = bassEq.locator('.knob').nth(1); await lo.focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp');
@@ -368,14 +368,14 @@ test.describe('automatyka, EQ, silniki, brzmienia', () => {
   test('rodzaj silnika: wybór w zakładce Silnik zmienia dzielnik obrotów (REV)', async ({ page }) => {
     await openApp(page);
     await page.click('.tab[data-tab="eng"]');
-    await page.getByRole('radio', { name: 'V8' }).click();
+    await page.selectOption('#engSel', 'v8');
     expect((await proj(page)).engine).toBe('v8');
     const pad = page.locator('#pad-rev'), box = await pad.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
     await expect.poll(() => page.evaluate(() => { const e = window.__studio.G.engines[0]; return e ? Math.round(e.cs.offset.value * e.div) : 0; }), { timeout: 8000 }).toBeGreaterThan(3000);
     expect(await page.evaluate(() => window.__studio.G.engines[0].div)).toBe(15);
     await page.mouse.up();
-    await page.getByRole('radio', { name: 'Wankel' }).click(); expect((await proj(page)).engine).toBe('rotary');
+    await page.selectOption('#engSel', 'b13'); expect((await proj(page)).engine).toBe('b13');
   });
 
   test('rodzaje silnika i 808 dają różne brzmienie (render)', async ({ page }) => {
@@ -463,14 +463,14 @@ test.describe('udostępnianie linkiem, postęp eksportu, migracja', () => {
     expect(r.first).toBeGreaterThanOrEqual(0); expect(r.last).toBe(1); expect(r.n).toBeGreaterThan(3); expect(r.mono).toBe(true); expect(r.err).toBe('cancelled');
   });
 
-  test('migracja: projekt zapisany w wersji 2 (pojedynczy wzór) otwiera się w wersji 3', async ({ page }) => {
+  test('migracja: projekt zapisany w wersji 2 (pojedynczy wzór) otwiera się w wersji 4', async ({ page }) => {
     const mk = () => Array(32).fill(0);
     const v2 = { name: 'Stary projekt', bpm: 131, transpose: 2, seed: 5, loop: 'song', fill: true, hatRoll: true, mixdb: { drums: 0, bass: -3, cow: 0, car: 0, atm: 0, master: 0 }, pan: { drums: 0, bass: 0, cow: 0, car: 0, atm: 0 }, mute: {}, solo: {}, k: {},
       pat: { kick: Object.assign(mk(), { 0: 1, 10: 1 }), clap: Object.assign(mk(), { 4: 1, 12: 1 }), hat: Array(32).fill(1), ohat: mk(), bass: Array(32).fill(null).map((v, i) => (i === 0 ? 0 : i === 8 ? 1 : null)), cow: Array(32).fill(null) },
       sections: [{ name: 'Mój drop', kind: 'drop', bars: 8, layers: { drums: 1, bass: 1, cow: 1, car: 0, atm: 1 } }] };
     const errors = await openApp(page, { storage: { 'phonkStudio.v2': JSON.stringify(v2) } });
     const P = await proj(page);
-    expect(P.ver).toBe(3); expect(P.bpm).toBe(131); expect(P.transpose).toBe(2); expect(P.mixdb.bass).toBe(-3);
+    expect(P.ver).toBe(4); expect(P.bpm).toBe(131); expect(P.transpose).toBe(2); expect(P.mixdb.bass).toBe(-3);
     expect(P.patterns).toHaveLength(1); expect(P.patterns[0].id).toBe('A'); expect(P.patterns[0].kick[10]).toBe(1); expect(P.patterns[0].bass[8]).toBe(1);
     expect(P.sections[0].name).toBe('Mój drop'); expect(P.sections[0].pattern).toBe('A');
     await expect(page.locator('.sec b').first()).toHaveText('Mój drop');

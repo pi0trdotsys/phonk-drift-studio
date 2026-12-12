@@ -14,25 +14,38 @@ The interface comes in **English and Polish** (switch it in *View → Language*;
 
 ## Features
 
-- **Timeline arrangement.** Five tracks (drums, 808, cowbell, car, atmosphere) and sections: intro, build-up, drop, break, outro. Click a clip to toggle a layer. Drag a section to reorder it (touch: press and hold first), drag its edge to resize it. Copy, paste and duplicate sections, zoom with Ctrl/⌘ + wheel or a two-finger pinch.
+- **Timeline arrangement.** Nine tracks (drums, 808, cowbell, lead, keys, vocal, transitions, car, atmosphere) and sections: intro, build-up, drop, break, outro. Click a clip to toggle a layer. Drag a section to reorder it (touch: press and hold first), drag its edge to resize it. Copy, paste and duplicate sections, zoom with Ctrl/⌘ + wheel or a two-finger pinch.
 - **Loop markers.** Drag across the ruler to set a loop range, drag its handles to adjust, click the ruler to start playing from that bar.
 - **Patterns.** Several patterns (A, B, …) of 1, 2, 4 or 8 bars, assigned per section, so a drop can have its own variation. Per-step velocity, swing and humanisation.
-- **Editors.** A drum step sequencer and piano rolls for the 808 and the cowbell, with a choice of scales (Phrygian, minor, harmonic minor, dominant, pentatonic). Changing the scale snaps existing notes to it.
+- **Editors.** A step sequencer with eight drum rows (kick, snare, clap, hats, rimshot, shaker, percussion), a car-effects grid, and piano rolls for the 808, cowbell, lead, keys and vocal, with a choice of scales (Phrygian, minor, harmonic minor, dominant, pentatonic). Changing the scale snaps existing notes to it.
 - **Automation lanes.** Draw filter sweeps and volume moves over the whole song: master low-pass and high-pass, master volume, and per-track volume and low-pass.
-- **Sound.** Per-track EQ (high-pass, three bands, low-pass), four 808 types (classic, sub, punch, growl), five engine types (inline-4, V6, V8, V12, rotary) and 6 presets.
-- **Car engine.** A synthesised engine with a tachometer, turbo, blow-off, exhaust pops and tyre screech. The REV pad lets you rev it live.
+- **Sound library.** Everything is synthesised, nothing is sampled: 5 kicks, 4 snares, 4 claps, 4 hi-hats, 4 percussion sounds, **8 types of 808** (classic, sub, punch, growl, distorted, boom, reese, FM), **6 cowbells** (classic, dark, bright, bell, wood, ringing), 6 leads, 5 keyboard sounds with chord modes, and a formant vocal synth (aah, ooh, eeh, chop). Per-track EQ, and 9 presets (3 of them full tracks).
+- **Real engines.** 12 engines you can pick by name, from Toyota AE86 4A-GE and Nissan SR20DET to Honda K20 VTEC (the sound brightens above the cam switch-over), RB26DETT, 2JZ-GTE, Mazda 13B rotary, Subaru EJ20 boxer, Chevrolet LS3, a flat-plane Ferrari V8, Porsche flat-six and a V10, plus the older generic ones.
+- **Car effects.** A tachometer, turbo, blow-off, exhaust pops, burble, gear shifts, tyre chirp and squeal, burnout, handbrake, start-up and a Doppler pass-by. Each section can have its own **car scene** (start-up, acceleration, cruising, drift, pass-by), and the REV pad lets you rev the engine live.
+- **Transitions.** A dedicated track with an effect on entering a section (impact, crash, downlifter, boom) and at its end (riser, reverse swell, snare roll), set in the Section tab.
 - **Mixer.** dB faders, pan, mute/solo, level meters, and a master bus with saturation and sidechain ducking.
 - **Sharing and export.** *File → Copy project link* puts the whole project in the URL (no server involved). *Export WAV* (16-bit stereo, normalised to -1 dBFS) shows a progress bar and can be cancelled. Projects also save and load as `.phonk.json`. Undo/redo throughout.
-- **Tutorial.** 12 interactive lessons that highlight the relevant part of the interface and can perform the step for you, plus a **quality check** (16 genre rules) run against your project.
+- **Tutorial.** 13 interactive lessons that highlight the relevant part of the interface and can perform the step for you, plus a **quality check** (16 genre rules) run against your project.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/en/02-piano-roll.png" alt="808 bass piano roll"><br><sub><b>Piano roll</b>: 808 bass in the Phrygian scale</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/02-piano-roll.png" alt="Lead piano roll"><br><sub><b>Piano roll</b>: the lead in the Phrygian scale</sub></td>
     <td width="50%"><img src="docs/screenshots/en/03-eq.png" alt="Per-track EQ"><br><sub><b>EQ</b>: a five-control EQ on every track</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/en/04-engine.png" alt="Tachometer and engine effect pads"><br><sub><b>Engine</b>: tachometer and pads (REV held down)</sub></td>
     <td width="50%"><img src="docs/screenshots/en/05-tutorial.png" alt="Tutorial highlighting the sequencer"><br><sub><b>Tutorial</b>: a lesson with the element highlighted</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/09-sound-library.png" alt="Sound library: kit, 808, cowbell, lead, keys and vocal types"><br><sub><b>Sound</b>: pick a type for every instrument, with an audition on click</sub></td>
+    <td width="50%"><img src="docs/screenshots/en/10-transitions.png" alt="Section panel with car scene and transition effects"><br><sub><b>Section</b>: car scene and transition effects</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/11-car-fx.png" alt="Car effects grid"><br><sub><b>Car FX</b>: blow-off, burble, tyre chirp and gear shift in rhythm</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
@@ -87,8 +100,8 @@ npm test                          # syntax + unit + e2e
 | Command | What it does |
 |---|---|
 | `npm run check` | Checks script syntax and manifest validity |
-| `npm run test:unit` | 73 unit tests (`node:test`): project state and v2 → v3 migration, validation, patterns and scales, automation, undo/redo, share-link encoding, i18n dictionaries (both languages complete, plurals), colour contrast of both themes, quality check, WAV encoding, PWA and bundle consistency |
-| `npm run test:e2e` | 79 browser tests (Playwright): editors, keyboard use, mixer, tutorial, language and theme switching, axe accessibility scans, touch and pinch, section copy/paste/drag, loop range, zoom, automation (also measured in an offline render), EQ, share links, export progress and cancel, project save/load, playback, WAV export, service worker install and **working with the network cut off** |
+| `npm run test:unit` | 82 unit tests (`node:test`): project state and v2/v3 → v4 migration, sound-library tables, chords, car scenes, validation, patterns and scales, automation, undo/redo, share-link encoding, i18n dictionaries (both languages complete, plurals), colour contrast of both themes, quality check, WAV encoding, PWA and bundle consistency |
+| `npm run test:e2e` | 101 browser tests (Playwright): editors, keyboard use, mixer, **every sound variant rendered offline (audible, finite, not clipping, distinct from its siblings)**, full-track presets, VTEC, tutorial, language and theme switching, axe accessibility scans, touch and pinch, section copy/paste/drag, loop range, zoom, automation (also measured in an offline render), EQ, share links, export progress and cancel, project save/load, playback, WAV export, service worker install and **working with the network cut off** |
 | `npm run build` | Builds the publishable bundle into `_site/` |
 | `npm run screenshots` | Refreshes the screenshots in `docs/screenshots/{en,pl}/` |
 
@@ -108,19 +121,20 @@ The workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on ever
 |---|---|
 | `index.html`, `style.css` | Interface skeleton, look and the two themes |
 | `i18n.js`, `lang-en.js`, `lang-pl.js` | Translation layer and the two dictionaries |
-| `audio.js` | Audio engine: instruments, engines, EQ and automation graph, scheduler, offline render with progress, WAV |
+| `audio.js` | Audio engine: signal graph, engines and car scenes, scheduler, offline render with progress, WAV |
+| `voices.js` | Sound library: kits, 808s, cowbells, lead, keys, vocal, transitions and car effects |
 | `state.js` | Project model (patterns, automation, scales), validation, migration, presets, undo/redo, pattern generator |
 | `share.js` | Project ⇄ link encoding (deflate + base64url) |
 | `ui.js` | Shell: transport, menus, mixer, export, shortcuts, themes |
 | `arrange.js` | Timeline: sections, drag, loop range, zoom, automation lanes |
-| `editor.js` | Sequencer, piano roll, sound, EQ and engine panels |
+| `editor.js` | Sequencer, piano rolls, sound library, EQ, engine and section panels |
 | `tutorial.js` | Lessons and the quality check |
-| `sw.js`, `manifest.webmanifest`, `icon-*.png` | PWA: offline use and installation |
+| `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-*.png` | PWA: offline use and installation. The icon is generated from `icon.svg` by `scripts/make-icons.mjs` |
 | `tests/`, `scripts/`, `docs/` | Tests, tooling and screenshots |
 
 ## Keyboard shortcuts
 
-`Space` play/stop · `Ctrl/⌘+Z` undo · `Ctrl/⌘+Shift+Z` redo · `Ctrl/⌘+C` / `V` / `D` copy, paste, duplicate the selected section · `Delete` remove it · `Alt+←/→` move it · `V` step-velocity mode · `R` (hold) rev the engine · `B` blow-off · `S` tyre screech · `P` pops · `W` whisper · `C` crash · `H` cowbell
+`Space` play/stop · `Ctrl/⌘+Z` undo · `Ctrl/⌘+Shift+Z` redo · `Ctrl/⌘+C` / `V` / `D` copy, paste, duplicate the selected section · `Delete` remove it · `Alt+←/→` move it · `V` step-velocity mode · `R` (hold) rev the engine · `B` blow-off · `S` tyre screech · `P` pops · `W` whisper · `C` crash · `H` cowbell · `G` gear shift · `U` burble · `K` tyre chirp · `F` flutter · `O` burnout · `D` handbrake · `I` start-up · `J` pass-by
 
 ## Copyright
 

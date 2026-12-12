@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, read } = require('./load');
 
-const FILES = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'state.js', 'tutorial.js'];
+const FILES = ['i18n.js', 'lang-pl.js', 'lang-en.js', 'audio.js', 'voices.js', 'state.js', 'tutorial.js'];
 const loadAll = () => load(FILES);
 const failing = s => [...s.qualityChecks().filter(c => !c.ok).map(c => c.id)];
 const setAll = (s, fn) => s.P.patterns.forEach(fn);
@@ -70,7 +70,7 @@ test('kontrola jakości: teksty w obu językach', () => {
 
 test('lekcje: unikalne id, teksty w słownikach, kontrola jakości na końcu', () => {
   const s = loadAll(), { LESSONS, QC_INDEX } = s;
-  assert.equal(LESSONS.length, 12);
+  assert.equal(LESSONS.length, 13);
   assert.equal(new Set(LESSONS.map(l => l.id)).size, LESSONS.length);
   assert.equal(QC_INDEX, LESSONS.length - 1); assert.equal(LESSONS[QC_INDEX].id, 'qc');
   for (const lang of ['pl', 'en']) { s.setLang(lang, false); for (const l of LESSONS) { assert.ok(s.t('les.' + l.id + '.title') !== 'les.' + l.id + '.title', l.id); assert.ok(l.qc || s.t('les.' + l.id + '.body').length > 80, l.id + ' ' + lang); } }
