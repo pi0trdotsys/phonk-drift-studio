@@ -76,10 +76,22 @@ const AUDITION = {
   blow: (tt, v) => V.blow(G, tt, v), burble: (tt, v) => V.burble(G, tt, v), chirp: (tt, v) => V.chirp(G, tt, v), shift: (tt, v) => V.shift(G, tt, v),
 };
 function auditionDrum(k, v = 1) { ensureAudio(); if (AUDITION[k]) AUDITION[k](AC.currentTime + .02, v); }
+/* wybór gotowego wzoru perkusji: nadpisuje rzędy perkusji bieżącego wzoru (można cofnąć) */
+function drumLib(pat) {
+  const lab = el('label', 'pl2', `${esc(t('dp.label'))} <select aria-label="${esc(t('dp.label'))}"><option value="">${esc(t('dp.choose'))}</option>${DP_GROUPS.map(g => `<optgroup label="${esc(t('dpg.' + g))}">${DRUM_PATTERNS.filter(d => d.group === g).map(d => `<option value="${d.id}">${esc(t('dp.' + d.id))} (${d.bpm})</option>`).join('')}</optgroup>`).join('')}</select>`);
+  lab.dataset.tip = t('dp.tip');
+  $('select', lab).addEventListener('change', e => {
+    const id = e.target.value; if (!id) return;
+    mutate(() => applyDrumPattern(pat, id)); refreshAll(); flash(t('msg.dp', { name: t('dp.' + id) }));
+  });
+  return lab;
+}
 /* siatka kroków: perkusja (rzędy DRUM_ROWS) i efekty auta (CARFX_ROWS); prefix wybiera nazwy rzędów w słowniku */
 function paneGrid(pane, DR, prefix) {
   const pat = curPat(), ps = pageStart(), n = pageLen(pat), rowName = k => t(prefix + '.' + k);
-  pane.appendChild(patBar(pat, false));
+  const pb = patBar(pat, false);
+  if (prefix === 'drum') pb.appendChild(drumLib(pat));
+  pane.appendChild(pb);
   const main = el('div', 'sq-main'), wrap = el('div', 'sq'); wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', t('seq.aria'));
   wrap.style.setProperty('--n', n);
   const rl = el('div', 'sq-row'); rl.innerHTML = '<div class="sq-l"></div>';

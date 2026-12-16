@@ -23,7 +23,8 @@ function load(files = BASE, { storage = {} } = {}) {
     'V,patternDrums,bassStep,cowStep,grooveTime,scheduleAutomation,autoTarget,' +
     'DICT,LANGS,t,tn,setLang,plural,kindName,kindInfo,trkName,ATM,' +
     'ENGINE_GROUPS,KICKS,SNARES,CLAPS,HATS,PERCS,COW_TYPES,LEAD_TYPES,KEYS_TYPES,VOX_TYPES,CHORD_MODES,KIT_KEYS,KIT_TABLES,FX_IN,FX_OUT,CAR_SCENES,' +
-    'DRUM_ROWS,CARFX_ROWS,NOTE_KEYS,ALL_KEYS,CORE_KEYS,fullSections,chordTones,carScene,cleanPattern';
+    'DRUM_ROWS,CARFX_ROWS,NOTE_KEYS,ALL_KEYS,CORE_KEYS,fullSections,chordTones,carScene,cleanPattern,' +
+    'DRUM_PATTERNS,DP_GROUPS,DP_VEL,drumPatternById,applyDrumPattern';
   const extra = (files.includes('tutorial.js') ? ',qualityChecks,LESSONS,QC_INDEX,songSec,dropPat' : '') + (files.includes('share.js') ? ',encodeShare,decodeShare,shareCodeFromHash,SHARE_MAX' : '') + ',getLang:()=>LANG';
   const src = files.map(read).join('\n') + `\n;({${names}${extra}})`;
   const api = vm.runInContext(src, sandbox, { filename: 'bundle.js' });

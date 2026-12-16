@@ -47,6 +47,45 @@ function defaultPattern(id = 'A', name = id) {
   [[0, 24], [3, 24], [6, 25], [8, 24], [11, 24], [14, 27], [16, 24], [19, 24], [22, 25], [24, 22], [27, 25], [30, 24]].forEach(([s, n]) => p.cow[s] = n);
   return p;
 }
+/* biblioteka wzorów perkusji: jedno wywołanie wypełnia rzędy perkusji bieżącego wzoru (bas, cowbell i reszta zostają).
+   Zapis kroków: X = pełna głośność, x = 0.75, o = 0.5, - = 0.3 (ghost), . = cisza; wiersz ma 16 (1 takt) lub 32 znaki (2 takty) i jest powtarzany */
+const DP_VEL = { X: 1, x: 0.75, o: 0.5, '-': 0.3, '.': 0 };
+const DP_GROUPS = ['phonk', 'trap', 'club'];
+const dp = (id, group, bpm, rows) => ({ id, group, bpm, rows });
+const DRUM_PATTERNS = [
+  dp('drift', 'phonk', 140, { kick: 'X......x..x..... X..x...x..x.....', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXoxo', ohat: '..............o. ..............X.' }),
+  dp('touge', 'phonk', 150, { kick: 'X..x..X...x..x.. X..x..X..x.x....', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXxXx XoxoXoxoXxXxXxXx', rim: '..............o.' }),
+  dp('memphis', 'phonk', 130, { kick: 'X..x..x.....x...', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', ohat: '..o...o...o...o.' }),
+  dp('halftime', 'phonk', 140, { kick: 'X.......x.x.....', snare: '........X.......', clap: '........X.......', hat: 'XoxoXoxoXoxoXoxo', ohat: '..............X.' }),
+  dp('funk', 'phonk', 130, { kick: 'X..X..X...X.X...', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', perc: 'x..x..x...x.x...' }),
+  dp('rave', 'phonk', 145, { kick: 'X.XX..X.X.XX..X.', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', ohat: '..o...o...o...o.' }),
+  dp('roll', 'phonk', 142, { kick: 'X..x......x.x...', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXxXX' }),
+  dp('dark', 'phonk', 138, { kick: 'X.....x...x.....', clap: '........X.......', rim: '....o.......o...', hat: 'x.x.x.x.x.x.xxxx' }),
+  dp('trap', 'trap', 140, { kick: 'X.....X...X.....', snare: '........X.......', hat: 'xoxoxoxoxoxoxoxo', ohat: '..............X.' }),
+  dp('traproll', 'trap', 140, { kick: 'X.....X...X..... X.....X.....X...', snare: '........X.......', hat: 'xoxoxoxoxoxoxoxo xoxoxoxoxoxoXxXx', ohat: '..............X.' }),
+  dp('bounce', 'trap', 145, { kick: 'X.X.....X..X....', snare: '........X.......', clap: '........X.......', hat: 'x-x-x-x-x-x-xoxo' }),
+  dp('drill', 'trap', 142, { kick: 'X.....X....X.X.. X..X....X..X....', snare: '........X..x....', hat: 'x-x-x-x-xxxx-xo-', perc: '..............o.' }),
+  dp('plug', 'trap', 150, { kick: 'X.....x....x....', snare: '........X.......', clap: '........X.......', hat: 'x.x.xxx.x.x.xxx.', shaker: 'o.o.o.o.o.o.o.o.' }),
+  dp('boombap', 'trap', 90, { kick: 'X.....x...X.X...', snare: '....X..-....X..-', hat: 'x.x.x.x.x.x.x.x.' }),
+  dp('lofi', 'trap', 80, { kick: 'X.......x.X.....', snare: '....X.......X...', hat: 'x-x-x-x-x-x-x-x-', shaker: 'o.o.o.o.o.o.o.o.' }),
+  dp('house', 'club', 124, { kick: 'X...X...X...X...', clap: '....X.......X...', hat: '.x.x.x.x.x.x.x.x', ohat: '..X...X...X...X.' }),
+  dp('techno', 'club', 132, { kick: 'X...X...X...X...', clap: '....X.......X...', ohat: '..X...X...X...X.', shaker: 'xoxoxoxoxoxoxoxo', rim: '.-...-.-..-..-..' }),
+  dp('dnb', 'club', 174, { kick: 'X.........X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', rim: '.......-.-......' }),
+  dp('garage', 'club', 130, { kick: 'X.........X.....', snare: '....X.......X.-.', hat: 'x.xx.xx.xx.xx.x.', shaker: '.o.o.o.o.o.o.o.o' }),
+  dp('reggaeton', 'club', 95, { kick: 'X...X...X...X...', snare: '...X..X....X..X.', hat: 'x.x.x.x.x.x.x.x.' }),
+  dp('breakbeat', 'club', 135, { kick: 'X.X.......X..X..', snare: '....X..-.-..X...', hat: 'x.x.x.x.x.x.x.x.' }),
+  dp('dubstep', 'club', 140, { kick: 'X.....X.........', snare: '........X.......', hat: 'x.x.x.x.x.x.x.x.', ohat: '..............X.' }),
+];
+const drumPatternById = id => DRUM_PATTERNS.find(d => d.id === id) || null;
+function applyDrumPattern(p, id) {                // nadpisuje tylko rzędy perkusji; zwraca false dla nieznanego wzoru
+  const d = drumPatternById(id); if (!d) return false;
+  const n = p.bars * 16;
+  for (const k of DRUM_ROWS) {
+    const src = (d.rows[k] || '.').replace(/\s+/g, '');
+    p[k] = arr(n, i => DP_VEL[src[i % src.length]] || 0);
+  }
+  return true;
+}
 function resizePattern(p, bars) {                // wydłużanie powtarza zawartość, skracanie ją ucina
   const n = bars * 16, old = p.kick.length;
   for (const k of ALL_KEYS) { const src = p[k] || arr(old, () => (NOTE_KEYS.includes(k) ? null : 0)); p[k] = arr(n, i => src[i % old]); }
