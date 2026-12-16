@@ -86,6 +86,16 @@ function drumLib(pat) {
   });
   return lab;
 }
+/* wybór gotowego wzoru basu 808: nadpisuje nuty basu bieżącego wzoru (przyciągnięte do skali, można cofnąć) */
+function bassLib(pat) {
+  const lab = el('label', 'pl2', `${esc(t('bp.label'))} <select aria-label="${esc(t('bp.label'))}"><option value="">${esc(t('bp.choose'))}</option>${BP_GROUPS.map(g => `<optgroup label="${esc(t('bpg.' + g))}">${BASS_PATTERNS.filter(b => b.group === g).map(b => `<option value="${b.id}">${esc(t('bp.' + b.id))}</option>`).join('')}</optgroup>`).join('')}</select>`);
+  lab.dataset.tip = t('bp.tip');
+  $('select', lab).addEventListener('change', e => {
+    const id = e.target.value; if (!id) return;
+    mutate(() => applyBassPattern(pat, id, P.scale)); refreshAll(); flash(t('msg.bp', { name: t('bp.' + id) }));
+  });
+  return lab;
+}
 /* siatka kroków: perkusja (rzędy DRUM_ROWS) i efekty auta (CARFX_ROWS); prefix wybiera nazwy rzędów w słowniku */
 function paneGrid(pane, DR, prefix) {
   const pat = curPat(), ps = pageStart(), n = pageLen(pat), rowName = k => t(prefix + '.' + k);
@@ -169,7 +179,9 @@ function paneGrid(pane, DR, prefix) {
 /* --- piano roll (bas 808 i cowbell) */
 function paneRoll(pane, key) {
   const pat = curPat(), ps = pageStart(), n = pageLen(pat), rows = scaleRows(P.scale, key), RH = isTouch() ? 30 : 22, col = COL[key], rootSemi = ROLL_ROOT[key];
-  pane.appendChild(patBar(pat, true));
+  const pb = patBar(pat, true);
+  if (key === 'bass') pb.appendChild(bassLib(pat));
+  pane.appendChild(pb);
   const host = el('div', 'pr'), keys = el('div', 'pr-keys'), gw = el('div', 'pr-grid'), cv = el('canvas'), ph = el('div', 'pr-ph');
   rows.forEach(s => { const nm = noteName(P, s); keys.appendChild(el('div', 'pr-key' + (nm.includes('#') ? ' blk' : '') + (s === rootSemi ? ' root' : ''), nm)); });
   keys.style.setProperty('--rh', RH + 'px'); gw.append(cv, ph); host.append(keys, gw); pane.appendChild(host);

@@ -86,6 +86,40 @@ function applyDrumPattern(p, id) {                // nadpisuje tylko rzędy perk
   }
   return true;
 }
+/* biblioteka wzorów basu 808: nuty w półtonach od tonacji (zakres basu -2..8), '.' = brak nowej nuty (poprzednia trwa do następnej);
+   16 (1 takt) lub 32 znaczniki (2 takty), powtarzane na dłuższych wzorach. Przy wczytaniu nuty są przyciągane do bieżącej skali */
+const BP_GROUPS = ['phonk', 'trap', 'club'];
+const bp = (id, group, rhythm) => ({ id, group, notes: rhythm.trim().split(/\s+/).map(x => (x === '.' ? null : +x)) });
+const BASS_PATTERNS = [
+  bp('drift', 'phonk', '0 . . . . . 0 . 1 . . . 0 . . .  0 . . . . . 0 . 3 . . . 1 . . .'),
+  bp('touge', 'phonk', '0 . . 0 . . 0 . . . 0 . . 3 . .  0 . . 0 . . 0 . . 5 . . 3 . 1 .'),
+  bp('memphis', 'phonk', '0 . . 0 . . . . -2 . . . . . 3 .'),
+  bp('halftime', 'phonk', '0 . . . . . . . . . . . . . . .  -2 . . . . . . . 0 . . . 3 . . .'),
+  bp('funk', 'phonk', '0 . . 0 . . 0 . . . 0 . 0 . . .'),
+  bp('rave', 'phonk', '0 . 0 . 0 . 0 . 0 . 0 . -2 . -2 .'),
+  bp('gallop', 'phonk', '0 0 . 0 0 . 0 0 . . 3 3 . . 5 .'),
+  bp('dark', 'phonk', '0 . . . . . 1 . . . 0 . . . . .  -2 . . . . . 0 . . . 3 . 1 . . .'),
+  bp('trap', 'trap', '0 . . . . . 0 . . . 0 . . . . .  0 . . . . . 0 . . . 0 . . . 3 .'),
+  bp('climb', 'trap', '0 . . . . . . . 5 . . . 3 . . 0'),
+  bp('bounce', 'trap', '0 . 0 . . . . . 3 . . 3 . . . .'),
+  bp('drill', 'trap', '0 . . . . . 0 . . . . 0 . -2 . .'),
+  bp('plug', 'trap', '0 . . . . . 3 . . . . 5 . . . .'),
+  bp('boombap', 'trap', '0 . . . . . 0 . . . 3 . 0 . . .'),
+  bp('lofi', 'trap', '0 . . . . . . . 0 . 3 . . . . .'),
+  bp('house', 'club', '. . 0 . . . 0 . . . 0 . . . 0 .'),
+  bp('techno', 'club', '. 0 0 . . 0 0 . . 0 0 . . 0 0 .'),
+  bp('dnb', 'club', '0 . . . . . . . . . 3 . . . 5 .'),
+  bp('garage', 'club', '0 . . . . . . 0 . . . . 3 . . .'),
+  bp('reggaeton', 'club', '0 . . . . . . 0 . . 0 . . . . .'),
+  bp('breakbeat', 'club', '0 . 0 . . . . . . . 0 . . 3 . .'),
+  bp('dubstep', 'club', '0 . . . . . . . . . . . 0 . . .  -2 . . . . . . . . . . . 3 . . 5'),
+];
+const bassPatternById = id => BASS_PATTERNS.find(b => b.id === id) || null;
+function applyBassPattern(p, id, scale) {          // nadpisuje tylko rząd basu; zwraca false dla nieznanego wzoru
+  const b = bassPatternById(id); if (!b) return false;
+  p.bass = arr(p.bars * 16, i => { const n = b.notes[i % b.notes.length]; return n === null ? null : snapToScale(n, scale, 'bass'); });
+  return true;
+}
 function resizePattern(p, bars) {                // wydłużanie powtarza zawartość, skracanie ją ucina
   const n = bars * 16, old = p.kick.length;
   for (const k of ALL_KEYS) { const src = p[k] || arr(old, () => (NOTE_KEYS.includes(k) ? null : 0)); p[k] = arr(n, i => src[i % old]); }
