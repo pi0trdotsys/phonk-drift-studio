@@ -12,11 +12,12 @@ test('biblioteka wzorów perkusji: poprawne dane, unikalne identyfikatory i ró�
     assert.ok(d.bpm >= 60 && d.bpm <= 200, 'tempo ' + d.id);
     let steps = 0;
     for (const [row, str] of Object.entries(d.rows)) {
-      assert.ok(s.DRUM_ROWS.includes(row), `${d.id}: nieznany rząd ${row}`);
+      const isRoll = row === 'hatR';
+      assert.ok(isRoll || s.DRUM_ROWS.includes(row), `${d.id}: nieznany rząd ${row}`);
       const c = str.replace(/\s+/g, '');
       assert.ok(c.length === 16 || c.length === 32, `${d.id}.${row}: długość ${c.length}`);
-      assert.ok([...c].every(ch => ch in s.DP_VEL), `${d.id}.${row}: nieznany znak`);
-      steps += [...c].filter(ch => ch !== '.').length;
+      assert.ok([...c].every(ch => (isRoll ? ch === '.' || s.RATCHETS.includes(+ch) : ch in s.DP_VEL)), `${d.id}.${row}: nieznany znak`);
+      if (!isRoll) steps += [...c].filter(ch => ch !== '.').length;
     }
     assert.ok(d.rows.kick && /[Xxo]/.test(d.rows.kick), d.id + ': brak kicka');
     assert.ok(d.rows.snare || d.rows.clap, d.id + ': brak werbla lub clapa');

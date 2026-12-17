@@ -367,7 +367,11 @@ function patternDrums(G, t, ref, g, pat) {
   const p = G.P, sl = beatOf(p) / 4, pi = (ref.bar % pat.bars) * 16 + ref.step, vf = G.vf || 1;
   if (pat.kick[pi] > 0) V.kick(G, t, pat.kick[pi] * vf);
   if (pat.clap[pi] > 0) V.clap(G, t, .75 * pat.clap[pi] * vf, .1);
-  if (pat.hat[pi] > 0 && rnd(p.seed, g) >= .08) V.hat(G, t, (ref.step % 4 === 0 ? 1 : ref.step % 2 === 0 ? .6 : .4) * pat.hat[pi] * vf, false, ref.step % 2 ? .25 : -.25);
+  if (pat.hat[pi] > 0 && rnd(p.seed, g) >= .08) {
+    const hv = (ref.step % 4 === 0 ? 1 : ref.step % 2 === 0 ? .6 : .4) * pat.hat[pi] * vf, pan = ref.step % 2 ? .25 : -.25, rn = pat.hatR ? pat.hatR[pi] : 0;
+    if (rn >= 2) for (let i = 0; i < rn; i++) V.hat(G, t + i * sl / rn, hv * (i === 0 ? 1 : .55 + .35 * i / (rn - 1)), false, i % 2 ? -pan : pan);   // roll: n równych uderzeń w kroku, pierwsze akcentowane
+    else V.hat(G, t, hv, false, pan);
+  }
   if (pat.ohat[pi] > 0) V.hat(G, t, pat.ohat[pi] * vf, true, .3);
   const vl = k => (pat[k] ? pat[k][pi] || 0 : 0);
   if (vl('snare') > 0) V.snare(G, t, .85 * vl('snare') * vf, -.05);
