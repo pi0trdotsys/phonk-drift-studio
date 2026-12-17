@@ -50,7 +50,7 @@ const KIT_KEYS = ['kick', 'snare', 'clap', 'hat', 'perc'];
 const KIT_TABLES = { kick: KICKS, snare: SNARES, clap: CLAPS, hat: HATS, perc: PERCS };
 const FX_IN = ['none', 'impact', 'crash', 'down', 'boom'];
 const FX_OUT = ['none', 'riser', 'reverse', 'roll'];
-const CAR_SCENES = ['auto', 'idle', 'start', 'cruise', 'pull', 'drift', 'passby'];
+const CAR_SCENES = ['auto', 'idle', 'start', 'cruise', 'pull', 'drift', 'passby', 'limiter', 'launch', 'downshift', 'donut'];
 const FORMANTS = { a: [800, 1150, 2900], o: [450, 800, 2830], e: [530, 1840, 2480], i: [270, 2140, 2950], u: [325, 700, 2530] };
 
 /* akord zbudowany ze stopni skali (od nuty, którą wskazuje wzór) */
@@ -329,4 +329,66 @@ V.handbrake = (G, t, v = 1) => {                  // zapadki ręcznego i pośliz
     ne.gain.setValueAtTime(.3 * v, t + tt); ne.gain.setTargetAtTime(0, t + tt, .003); n.connect(hp); hp.connect(ne); ne.connect(G.car); o.start(t + tt); o.stop(t + tt + .03); tt += .085 - i * .006;
   }
   V.screech(G, t + tt, 1.3, .2);
+};
+
+/* ---- dalsze dźwięki auta (v6) ---- */
+V.heeltoe = (G, t, v = 1) => {                    // redukcja z międzygazem: podbicie obrotów, stuknięcie skrzyni i strzały
+  const c = G.ctx, o = c.createOscillator(), o2 = c.createOscillator(), lp = filt(c, 'lowpass', 1400), e = gain(c, 0), g2 = gain(c, .6), pn = panned(c, -.1);
+  o.type = 'sawtooth'; o2.type = 'square';
+  for (const [x, k] of [[o, 1], [o2, .5]]) { x.frequency.setValueAtTime(95 * k, t); x.frequency.exponentialRampToValueAtTime(230 * k, t + .11); x.frequency.exponentialRampToValueAtTime(150 * k, t + .3); }
+  e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.3 * v, t + .015); e.gain.setTargetAtTime(0, t + .12, .09);
+  o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e); e.connect(pn); pn.connect(G.car); o.start(t); o2.start(t); o.stop(t + .6); o2.stop(t + .6);
+  V.shift(G, t + .16, .7 * v); V.pop(G, t + .2, .7 * v, .3); V.pop(G, t + .27, .5 * v, -.3);
+};
+V.horn = (G, t, dur = .7, pan = 0, v = 1) => {    // klakson: dwa tony w tercji z lekkim rozstrojeniem
+  const c = G.ctx, e = gain(c, 0), lp = filt(c, 'lowpass', 2600), mix = gain(c, .14), pn = panned(c, pan), xs = [];
+  for (const [f, ty, k] of [[420, 'sawtooth', 1], [525, 'sawtooth', 1], [423, 'square', .5], [529, 'square', .5]]) { const o = c.createOscillator(), g = gain(c, k); o.type = ty; o.frequency.value = f; o.connect(g); g.connect(mix); xs.push(o); }
+  mix.connect(lp); lp.connect(e); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.4 * v, t + .015); e.gain.setValueAtTime(.4 * v, t + Math.max(.02, dur - .08)); e.gain.linearRampToValueAtTime(0, t + dur);
+  e.connect(pn); pn.connect(G.car); xs.forEach(o => { o.start(t); o.stop(t + dur + .05); });
+};
+V.siren = (G, t, dur = 2.6, pan = 0) => {         // syrena policyjna (wail): ton wznosi się i opada
+  const c = G.ctx, o = c.createOscillator(), o2 = c.createOscillator(), lfo = c.createOscillator(), lg = gain(c, 380), lg2 = gain(c, 382), mix = gain(c, .16), lp = filt(c, 'lowpass', 2800), e = gain(c, 0), pn = panned(c, pan);
+  o.type = 'square'; o2.type = 'sawtooth'; o.frequency.value = 1000; o2.frequency.value = 1005; lfo.type = 'triangle'; lfo.frequency.value = .55;
+  lfo.connect(lg); lg.connect(o.frequency); lfo.connect(lg2); lg2.connect(o2.frequency); o.connect(mix); o2.connect(mix); mix.connect(lp); lp.connect(e);
+  const a = Math.min(.15, dur * .2), r = Math.min(.4, dur * .4);
+  e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.4, t + a); e.gain.setValueAtTime(.4, t + dur - r); e.gain.linearRampToValueAtTime(0, t + dur);
+  e.connect(pn); pn.connect(G.car); [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + dur + .05); });
+};
+V.nitro = (G, t, v = 1) => {                      // nitro: syk zaworu, wznoszący się gwizd i kopnięcie
+  const c = G.ctx, n = noiseSrc(G, t, 1.2), hp = filt(c, 'highpass', 2200), ne = gain(c, 0), o = c.createOscillator(), og = gain(c, 0), lp = filt(c, 'lowpass', 4500), pn = panned(c, .1);
+  ne.gain.setValueAtTime(0, t); ne.gain.linearRampToValueAtTime(.36 * v, t + .02); ne.gain.setValueAtTime(.36 * v, t + .22); ne.gain.setTargetAtTime(0, t + .24, .16);
+  n.connect(hp); hp.connect(ne); ne.connect(pn);
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(500, t + .25); o.frequency.exponentialRampToValueAtTime(3000, t + 1);
+  og.gain.setValueAtTime(0, t + .25); og.gain.linearRampToValueAtTime(.12 * v, t + .45); og.gain.setValueAtTime(.12 * v, t + .9); og.gain.linearRampToValueAtTime(0, t + 1.05);
+  o.connect(lp); lp.connect(og); og.connect(pn); pn.connect(G.car); o.start(t + .25); o.stop(t + 1.1);
+  V.thumpCar(G, t + .27, .5 * v);
+};
+V.thumpCar = (G, t, v = 1) => {                   // niskie „bum" do strzałów i uderzeń (idzie na szynę auta)
+  const c = G.ctx, o = c.createOscillator(), e = gain(c, 0);
+  o.frequency.setValueAtTime(130, t); o.frequency.setTargetAtTime(55, t, .02); e.gain.setValueAtTime(.4 * v, t); e.gain.setTargetAtTime(0, t, .035); o.connect(e); e.connect(G.car); o.start(t); o.stop(t + .25);
+};
+V.antilag = (G, t, dur = 1.2, v = 1) => {         // antylag: gęsta seria głośnych strzałów z wydechu
+  let tt = 0;
+  for (let i = 0; tt < dur && i < 160; i++) {
+    V.pop(G, t + tt, (.55 + .45 * rnd(G.P.seed, i, 81)) * v, (rnd(G.P.seed, i, 82) - .5) * 1.2);
+    if (rnd(G.P.seed, i, 83) < .4) V.thumpCar(G, t + tt, .5 * v);
+    tt += .028 + rnd(G.P.seed, i, 84) * .05;
+  }
+};
+V.door = (G, t, v = 1) => {                       // trzaśnięcie drzwi: głuche uderzenie, klik zamka i metaliczny dźwięk
+  const c = G.ctx, o = c.createOscillator(), e = gain(c, 0), n = noiseSrc(G, t, .25), lp = filt(c, 'lowpass', 1100), ne = gain(c, 0), n2 = noiseSrc(G, t, .15), bp = filt(c, 'bandpass', 2300, 7), ke = gain(c, 0), pn = panned(c, .25);
+  o.frequency.setValueAtTime(110, t); o.frequency.setTargetAtTime(52, t, .04); e.gain.setValueAtTime(.75 * v, t); e.gain.setTargetAtTime(0, t, .07);
+  ne.gain.setValueAtTime(.55 * v, t); ne.gain.setTargetAtTime(0, t, .04);
+  ke.gain.setValueAtTime(0, t); ke.gain.setValueAtTime(.45 * v, t + .05); ke.gain.setTargetAtTime(0, t + .05, .012);
+  o.connect(e); e.connect(pn); n.connect(lp); lp.connect(ne); ne.connect(pn); n2.connect(bp); bp.connect(ke); ke.connect(pn); pn.connect(G.car); o.start(t); o.stop(t + .4);
+};
+V.gearwhine = (G, t, dur = 2.4, pan = 0) => {     // wycie prostozębnej skrzyni: ton rośnie wraz z prędkością
+  const c = G.ctx, o = c.createOscillator(), o2 = c.createOscillator(), vib = c.createOscillator(), vg = gain(c, 18), vg2 = gain(c, 36), g2 = gain(c, .35), bp = filt(c, 'bandpass', 1500, .7), e = gain(c, 0), pn = panned(c, pan);
+  o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(2300, t + dur * .85); o.frequency.setValueAtTime(2300, t + dur);
+  o2.frequency.setValueAtTime(760, t); o2.frequency.exponentialRampToValueAtTime(4600, t + dur * .85); o2.frequency.setValueAtTime(4600, t + dur);
+  vib.frequency.value = 31; vib.connect(vg); vg.connect(o.frequency); vib.connect(vg2); vg2.connect(o2.frequency);
+  o.connect(bp); o2.connect(g2); g2.connect(bp); bp.connect(e);
+  const a = Math.min(.25, dur * .2), r = Math.min(.5, dur * .35);
+  e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.34, t + a); e.gain.setValueAtTime(.34, t + dur - r); e.gain.linearRampToValueAtTime(0, t + dur);
+  e.connect(pn); pn.connect(G.car); [o, o2, vib].forEach(x => { x.start(t); x.stop(t + dur + .05); });
 };

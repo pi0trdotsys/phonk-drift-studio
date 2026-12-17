@@ -126,7 +126,7 @@ test.describe('wybór brzmień w interfejsie', () => {
     const errors = await openApp(page);
     await page.click('.tab[data-tab="eng"]');
     await expect(page.locator('#engSel optgroup')).toHaveCount(4);
-    expect(await page.locator('#engSel option').count()).toBeGreaterThanOrEqual(17);
+    expect(await page.locator('#engSel option').count()).toBeGreaterThanOrEqual(32);
     await page.selectOption('#engSel', 'k20'); expect((await proj(page)).engine).toBe('k20');
     await expect(page.locator('.engnote')).toContainText('krzywek');
     for (const id of ['shift', 'burble', 'chirp', 'flutter', 'burnout', 'handbrake', 'start', 'passby']) await page.locator(`#pad-${id}`).click();
@@ -221,5 +221,72 @@ test.describe('ikona', () => {
     const svg = await (await request.get('/icon.svg')).text(); expect(svg).toContain('<svg');
     await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
     await expect(page.locator('#brand svg')).toBeVisible();
+  });
+});
+
+test.describe('biblioteka aut (v6)', () => {
+  const VOICES = {
+    heeltoe: (G, t) => V.heeltoe(G, t), horn: (G, t) => V.horn(G, t, .6), siren: (G, t) => V.siren(G, t, 2), nitro: (G, t) => V.nitro(G, t),
+    antilag: (G, t) => V.antilag(G, t, 1), door: (G, t) => V.door(G, t), gearwhine: (G, t) => V.gearwhine(G, t, 2),
+  };
+  test('nowe efekty auta: każdy renderuje się do słyszalnego, skończonego i nieprzesterowanego dźwięku', async ({ page }) => {
+    await openApp(page);
+    const res = await page.evaluate(async src => {
+      const out = {};
+      for (const [k, code] of Object.entries(src)) out[k] = await window.__studio.renderVoice(eval(code), { secs: 3 });
+      return out;
+    }, Object.fromEntries(Object.entries(VOICES).map(([k, f]) => [k, f.toString()])));
+    for (const [k, a] of Object.entries(res)) { const st = stats(a); expect(st.bad, k).toBe(0); expect(st.rms, k + ' słyszalny').toBeGreaterThan(.004); expect(st.pk, k + ' bez przesterowania').toBeLessThan(1.05); }
+  });
+
+  test('nowe sceny: ogranicznik, launch control, redukcje i bączek renderują się poprawnie, a ogranicznik pulsuje', async ({ page }) => {
+    await openApp(page);
+    const res = await page.evaluate(async () => {
+      const S = window.__studio, out = {};
+      for (const car of ['limiter', 'launch', 'downshift', 'donut', 'cruise']) out[car] = await S.renderVoice((G, t) => { playCarScene(G, t, { kind: 'drop', bars: 2, car, layers: {}, fxIn: 'none', fxOut: 'none' }); }, { secs: 4.5, patch: p => { p.bpm = 150; p.engine = 'rb26'; } });
+      return out;
+    });
+    const cv = a => { const w = Math.floor(44100 * .01), v = []; for (let i = Math.floor(44100 * .3); i + w < Math.min(a.length, 44100 * 3); i += w) { let e = 0; for (let j = 0; j < w; j++) e += a[i + j] * a[i + j]; v.push(Math.sqrt(e / w)); } const m = v.reduce((x, y) => x + y, 0) / v.length; return Math.sqrt(v.reduce((x, y) => x + (y - m) ** 2, 0) / v.length) / m; };
+    for (const [k, a] of Object.entries(res)) { const st = stats(a); expect(st.bad, k).toBe(0); expect(st.rms, k).toBeGreaterThan(.02); expect(st.pk, k).toBeLessThan(1.05); }
+    expect(cv(res.limiter), 'ogranicznik pulsuje mocniej niż spokojna jazda').toBeGreaterThan(cv(res.cruise) * 1.5);
+  });
+
+  test('Hellcat: wycie kompresora jaśnieje wraz z gazem, a silnik bez kompresora jest ciemniejszy', async ({ page }) => {
+    await openApp(page);
+    const r = await page.evaluate(async () => {
+      const S = window.__studio, saved = ENGINES.hellcat.sc;
+      const br = a => { let e = 0, d = 0; for (let i = 1; i < a.length; i++) { e += a[i] * a[i]; const x = a[i] - a[i - 1]; d += x * x; } return d / e; };
+      const at = async () => br(await S.renderVoice((G, t) => { const E = makeEngine(G); engineSchedule(E, t, 1, () => ({ rpm: 6500, amp: .9, thr: 1 })); E.start(t); E.stop(t + 1.1); }, { secs: 1.4, patch: p => { p.engine = 'hellcat'; } }));
+      const out = { on: await at() }; ENGINES.hellcat.sc = 0; out.off = await at(); ENGINES.hellcat.sc = saved; return out;
+    });
+    expect(r.on / r.off, 'jasność z kompresorem / bez').toBeGreaterThan(1.05);
+  });
+
+  test('zakładka Silnik: 24 pady, klawisze L A T Y N E X Q M grają, a scena z listy sekcji zapisuje się', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.click('.tab[data-tab="eng"]');
+    await expect(page.locator('.pad')).toHaveCount(24);
+    expect(await page.locator('#engSel option').count()).toBeGreaterThanOrEqual(32);
+    for (const id of ['limiter', 'launch', 'downshift', 'donut', 'horn', 'siren', 'nitro', 'door', 'gearwhine']) await expect(page.locator(`#pad-${id}`)).toBeVisible();
+    for (const k of ['l', 'a', 't', 'y', 'n', 'e', 'x', 'q', 'm']) { await page.keyboard.press(k); await page.waitForTimeout(40); }
+    for (const id of ['hemi', 'w16', 'f12']) { await page.selectOption('#engSel', id); expect((await proj(page)).engine).toBe(id); }
+    await page.locator('#pad-horn').click(); await page.locator('#pad-door').click();
+    await page.locator('.sec[data-i="2"]').click(); await page.click('.tab[data-tab="sec"]');
+    expect(await page.locator('#iCar option').count()).toBe(11);
+    await page.selectOption('#iCar', 'limiter');
+    const P = await proj(page); expect(P.sections[2].car).toBe('limiter'); expect(P.sections[2].layers.car).toBe(1);
+    await page.waitForTimeout(300);
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+
+  test('układ: przy 24 padach zakładka Silnik mieści się na telefonie i w angielskim bez poziomego przewijania', async ({ page }) => {
+    await openApp(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.click('.tab[data-tab="eng"]');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'brak poziomego przewijania (PL)').toBe(true);
+    await page.evaluate(() => window.__studio.changeLang('en'));
+    await page.click('.tab[data-tab="eng"]');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'brak poziomego przewijania (EN)').toBe(true);
+    await expect(page.locator('#pad-gearwhine')).toContainText('Gear whine');
   });
 });

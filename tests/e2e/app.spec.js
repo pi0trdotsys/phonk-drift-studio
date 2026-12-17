@@ -84,7 +84,7 @@ test('mikser: mute, solo i fader z klawiatury', async ({ page }) => {
 test('zakładki edytora: Brzmienie, Silnik i Sekcja się renderują', async ({ page }) => {
   await openApp(page);
   await page.click('.tab[data-tab="sound"]'); await expect(page.locator('#pane .knob')).toHaveCount(17);
-  await page.click('.tab[data-tab="eng"]'); await expect(page.locator('#tach')).toBeVisible(); await expect(page.locator('.pad')).toHaveCount(15);
+  await page.click('.tab[data-tab="eng"]'); await expect(page.locator('#tach')).toBeVisible(); await expect(page.locator('.pad')).toHaveCount(24);
   await page.click('.tab[data-tab="sec"]'); await expect(page.locator('#iName')).toBeVisible();
   await page.fill('#iName', 'Mój drop'); await page.locator('#iName').blur();
   await expect(page.locator('.sec.sel b')).toHaveText('Mój drop');

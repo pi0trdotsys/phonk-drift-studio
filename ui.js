@@ -435,7 +435,7 @@ function initUI() {
   document.addEventListener('click', e => { if (!e.target.closest('.mn')) closeMenus(); });
   document.addEventListener('mouseover', e => { const x = e.target.closest('[data-tip]'); $('#tip').textContent = x ? x.dataset.tip : t('tip.default'); });
   document.addEventListener('focusin', e => { const x = e.target.closest && e.target.closest('[data-tip]'); if (x) $('#tip').textContent = x.dataset.tip; });
-  const KEYS = { b: 'blow', s: 'screech', p: 'pops', w: 'whisper', c: 'crash', h: 'hit', g: 'shift', u: 'burble', k: 'chirp', f: 'flutter', o: 'burnout', d: 'handbrake', i: 'start', j: 'passby' };
+  const KEYS = { b: 'blow', s: 'screech', p: 'pops', w: 'whisper', c: 'crash', h: 'hit', g: 'shift', u: 'burble', k: 'chirp', f: 'flutter', o: 'burnout', d: 'handbrake', i: 'start', j: 'passby', l: 'limiter', a: 'launch', t: 'downshift', y: 'donut', n: 'horn', e: 'siren', x: 'nitro', q: 'door', m: 'gearwhine' };
   let revKey = false;
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeMenus(); return; }

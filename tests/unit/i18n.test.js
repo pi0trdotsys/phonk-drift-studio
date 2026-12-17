@@ -85,7 +85,7 @@ test('klucze budowane dynamicznie: komplet dla każdej wartości', () => {
   for (const k of Object.keys(s.ENGINES)) need.push('eng.' + k, 'eng.' + k + '.tip');
   for (const k of ['seq', 'carfx', 'bass', 'cow', 'lead', 'keys', 'vox', 'sound', 'eq', 'eng', 'sec']) need.push('tab.' + k);
   for (const k of ['song', 'section', 'range', 'off']) need.push('loop.' + k);
-  for (const k of ['rev', 'blow', 'screech', 'pops', 'shift', 'burble', 'chirp', 'flutter', 'burnout', 'handbrake', 'start', 'passby', 'whisper', 'crash', 'hit']) need.push('pad.' + k, 'padtip.' + k);
+  for (const k of ['rev', 'blow', 'screech', 'pops', 'shift', 'burble', 'chirp', 'flutter', 'burnout', 'handbrake', 'start', 'passby', 'whisper', 'crash', 'hit', 'limiter', 'launch', 'downshift', 'donut', 'horn', 'siren', 'nitro', 'door', 'gearwhine']) need.push('pad.' + k, 'padtip.' + k);
   for (const p of s.AUTO_PARAMS) need.push('auto.' + p.split(':')[0]);
   for (const l of s.LESSONS) { need.push('les.' + l.id + '.title', 'les.' + l.id + '.body'); if (l.act) need.push('les.' + l.id + '.act'); }
   for (const c of s.qualityChecks()) need.push('qc.' + c.id + '.t', 'qc.' + c.id + '.h');
