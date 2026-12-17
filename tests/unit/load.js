@@ -24,7 +24,8 @@ function load(files = BASE, { storage = {} } = {}) {
     'DICT,LANGS,t,tn,setLang,plural,kindName,kindInfo,trkName,ATM,' +
     'ENGINE_GROUPS,KICKS,SNARES,CLAPS,HATS,PERCS,COW_TYPES,LEAD_TYPES,KEYS_TYPES,VOX_TYPES,CHORD_MODES,KIT_KEYS,KIT_TABLES,FX_IN,FX_OUT,CAR_SCENES,' +
     'DRUM_ROWS,CARFX_ROWS,NOTE_KEYS,ALL_KEYS,CORE_KEYS,fullSections,chordTones,carScene,cleanPattern,' +
-    'DRUM_PATTERNS,DP_GROUPS,DP_VEL,drumPatternById,applyDrumPattern,BASS_PATTERNS,BP_GROUPS,bassPatternById,applyBassPattern';
+    'DRUM_PATTERNS,DP_GROUPS,DP_VEL,drumPatternById,applyDrumPattern,BASS_PATTERNS,BP_GROUPS,bassPatternById,applyBassPattern,' +
+    'COW_PATTERNS,LEAD_PATTERNS,KEYS_PATTERNS,VOX_PATTERNS,NOTE_LIBS,applyNotePattern,STYLES,styleById,applyStyle,RATCHETS,ROLL_KEYS';
   const extra = (files.includes('tutorial.js') ? ',qualityChecks,LESSONS,QC_INDEX,songSec,dropPat' : '') + (files.includes('share.js') ? ',encodeShare,decodeShare,shareCodeFromHash,SHARE_MAX' : '') + ',getLang:()=>LANG';
   const src = files.map(read).join('\n') + `\n;({${names}${extra}})`;
   const api = vm.runInContext(src, sandbox, { filename: 'bundle.js' });

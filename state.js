@@ -9,7 +9,9 @@ const DRUM_ROWS = ['kick', 'snare', 'clap', 'hat', 'ohat', 'rim', 'shaker', 'per
 const CARFX_ROWS = ['blow', 'burble', 'chirp', 'shift'];
 const VEL_KEYS = [...DRUM_ROWS, ...CARFX_ROWS];
 const NOTE_KEYS = ['bass', 'cow', 'lead', 'keys', 'vox'];
-const ALL_KEYS = [...VEL_KEYS, ...NOTE_KEYS];
+const ROLL_KEYS = ['hatR'];                       // liczba uderzeń hi-hata w kroku (rolle i ratchety): 0 = zwykły krok
+const RATCHETS = [0, 2, 3, 4, 6];
+const ALL_KEYS = [...VEL_KEYS, ...ROLL_KEYS, ...NOTE_KEYS];
 const CORE_KEYS = ['kick', 'clap', 'hat', 'ohat', 'bass', 'cow'];
 const trkName = id => t('trk.' + id);
 const arr = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -54,18 +56,18 @@ const DP_GROUPS = ['phonk', 'trap', 'club'];
 const dp = (id, group, bpm, rows) => ({ id, group, bpm, rows });
 const DRUM_PATTERNS = [
   dp('drift', 'phonk', 140, { kick: 'X......x..x..... X..x...x..x.....', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXoxo', ohat: '..............o. ..............X.' }),
-  dp('touge', 'phonk', 150, { kick: 'X..x..X...x..x.. X..x..X..x.x....', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXxXx XoxoXoxoXxXxXxXx', rim: '..............o.' }),
+  dp('touge', 'phonk', 150, { kick: 'X..x..X...x..x.. X..x..X..x.x....', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXxXx XoxoXoxoXxXxXxXx', rim: '..............o.' , hatR: '................ ...............3' }),
   dp('memphis', 'phonk', 130, { kick: 'X..x..x.....x...', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', ohat: '..o...o...o...o.' }),
   dp('halftime', 'phonk', 140, { kick: 'X.......x.x.....', snare: '........X.......', clap: '........X.......', hat: 'XoxoXoxoXoxoXoxo', ohat: '..............X.' }),
   dp('funk', 'phonk', 130, { kick: 'X..X..X...X.X...', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', perc: 'x..x..x...x.x...' }),
   dp('rave', 'phonk', 145, { kick: 'X.XX..X.X.XX..X.', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', ohat: '..o...o...o...o.' }),
-  dp('roll', 'phonk', 142, { kick: 'X..x......x.x...', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXxXX' }),
-  dp('dark', 'phonk', 138, { kick: 'X.....x...x.....', clap: '........X.......', rim: '....o.......o...', hat: 'x.x.x.x.x.x.xxxx' }),
-  dp('trap', 'trap', 140, { kick: 'X.....X...X.....', snare: '........X.......', hat: 'xoxoxoxoxoxoxoxo', ohat: '..............X.' }),
-  dp('traproll', 'trap', 140, { kick: 'X.....X...X..... X.....X.....X...', snare: '........X.......', hat: 'xoxoxoxoxoxoxoxo xoxoxoxoxoxoXxXx', ohat: '..............X.' }),
-  dp('bounce', 'trap', 145, { kick: 'X.X.....X..X....', snare: '........X.......', clap: '........X.......', hat: 'x-x-x-x-x-x-xoxo' }),
-  dp('drill', 'trap', 142, { kick: 'X.....X....X.X.. X..X....X..X....', snare: '........X..x....', hat: 'x-x-x-x-xxxx-xo-', perc: '..............o.' }),
-  dp('plug', 'trap', 150, { kick: 'X.....x....x....', snare: '........X.......', clap: '........X.......', hat: 'x.x.xxx.x.x.xxx.', shaker: 'o.o.o.o.o.o.o.o.' }),
+  dp('roll', 'phonk', 142, { kick: 'X..x......x.x...', clap: '....X.......X...', hat: 'XoxoXoxoXoxoXxXX' , hatR: '...3...3...3...4' }),
+  dp('dark', 'phonk', 138, { kick: 'X.....x...x.....', clap: '........X.......', rim: '....o.......o...', hat: 'x.x.x.x.x.x.xxxx' , hatR: '..............3.' }),
+  dp('trap', 'trap', 140, { kick: 'X.....X...X.....', snare: '........X.......', hat: 'xoxoxoxoxoxoxoxo', ohat: '..............X.' , hatR: '...............3' }),
+  dp('traproll', 'trap', 140, { kick: 'X.....X...X..... X.....X.....X...', snare: '........X.......', hat: 'xoxoxoxoxoxoxoxo xoxoxoxoxoxoXxXx', ohat: '..............X.' , hatR: '.............2.. ........3.3.4.6.' }),
+  dp('bounce', 'trap', 145, { kick: 'X.X.....X..X....', snare: '........X.......', clap: '........X.......', hat: 'x-x-x-x-x-x-xoxo' , hatR: '..........3.....' }),
+  dp('drill', 'trap', 142, { kick: 'X.....X....X.X.. X..X....X..X....', snare: '........X..x....', hat: 'x-x-x-x-xxxx-xo-', perc: '..............o.' , hatR: '..............4. ..........3.....' }),
+  dp('plug', 'trap', 150, { kick: 'X.....x....x....', snare: '........X.......', clap: '........X.......', hat: 'x.x.xxx.x.x.xxx.', shaker: 'o.o.o.o.o.o.o.o.' , hatR: '.....3.......3..' }),
   dp('boombap', 'trap', 90, { kick: 'X.....x...X.X...', snare: '....X..-....X..-', hat: 'x.x.x.x.x.x.x.x.' }),
   dp('lofi', 'trap', 80, { kick: 'X.......x.X.....', snare: '....X.......X...', hat: 'x-x-x-x-x-x-x-x-', shaker: 'o.o.o.o.o.o.o.o.' }),
   dp('house', 'club', 124, { kick: 'X...X...X...X...', clap: '....X.......X...', hat: '.x.x.x.x.x.x.x.x', ohat: '..X...X...X...X.' }),
@@ -77,6 +79,7 @@ const DRUM_PATTERNS = [
   dp('dubstep', 'club', 140, { kick: 'X.....X.........', snare: '........X.......', hat: 'x.x.x.x.x.x.x.x.', ohat: '..............X.' }),
 ];
 const drumPatternById = id => DRUM_PATTERNS.find(d => d.id === id) || null;
+const DP_ROLL = { '.': 0, 2: 2, 3: 3, 4: 4, 6: 6 };
 function applyDrumPattern(p, id) {                // nadpisuje tylko rzędy perkusji; zwraca false dla nieznanego wzoru
   const d = drumPatternById(id); if (!d) return false;
   const n = p.bars * 16;
@@ -84,6 +87,8 @@ function applyDrumPattern(p, id) {                // nadpisuje tylko rzędy perk
     const src = (d.rows[k] || '.').replace(/\s+/g, '');
     p[k] = arr(n, i => DP_VEL[src[i % src.length]] || 0);
   }
+  const rs = (d.rows.hatR || '.').replace(/\s+/g, '');
+  p.hatR = arr(n, i => (p.hat[i] > 0 ? DP_ROLL[rs[i % rs.length]] || 0 : 0));
   return true;
 }
 /* biblioteka wzorów basu 808: nuty w półtonach od tonacji (zakres basu -2..8), '.' = brak nowej nuty (poprzednia trwa do następnej);
@@ -118,6 +123,102 @@ const bassPatternById = id => BASS_PATTERNS.find(b => b.id === id) || null;
 function applyBassPattern(p, id, scale) {          // nadpisuje tylko rząd basu; zwraca false dla nieznanego wzoru
   const b = bassPatternById(id); if (!b) return false;
   p.bass = arr(p.bars * 16, i => { const n = b.notes[i % b.notes.length]; return n === null ? null : snapToScale(n, scale, 'bass'); });
+  return true;
+}
+/* biblioteki wzorów dla cowbella, leadu, klawiszy i wokalu: zapis "krok:nuta" (nuta w półtonach od tonacji, zakres jak w piano rollu);
+   cowbell gra każdą nutę krótko, lead / klawisze / wokal trzymają ją do następnej. Nuty są przyciągane do bieżącej skali */
+const nl = (id, group, len, spec) => {
+  const notes = Array(len).fill(null);
+  spec.trim().split(/\s+/).forEach(x => { const [st, n] = x.split(':').map(Number); notes[st] = n; });
+  return { id, group, notes };
+};
+const COW_PATTERNS = [
+  nl('drift', 'phonk', 32, '0:24 3:24 6:25 8:24 11:24 14:27 16:24 19:24 22:25 24:22 27:25 30:24'),
+  nl('tresillo', 'phonk', 16, '0:24 3:24 6:24 8:24 11:24 14:24'),
+  nl('call', 'phonk', 16, '0:24 2:27 4:25 6:24 10:22 12:24'),
+  nl('eighths', 'phonk', 16, '0:24 2:24 4:24 6:24 8:27 10:27 12:25 14:24'),
+  nl('sparse', 'phonk', 16, '0:24 6:27 12:25'),
+  nl('descend', 'phonk', 16, '0:29 3:27 6:25 8:24 11:22'),
+  nl('gallop', 'phonk', 16, '0:24 1:24 3:24 4:24 6:24 7:24 10:25 11:25 14:27'),
+  nl('bounce', 'phonk', 16, '0:24 3:27 6:24 9:27 12:24 14:25'),
+  nl('offbeat', 'trap', 16, '2:24 6:24 10:24 14:27'),
+  nl('triplet', 'trap', 16, '0:24 3:24 5:24 8:24 11:27 13:25'),
+  nl('drill', 'trap', 16, '0:24 4:27 7:24 10:25 14:24'),
+  nl('house', 'club', 16, '2:24 6:24 10:24 14:24'),
+  nl('techno', 'club', 16, '0:24 4:24 8:24 12:24 15:25'),
+  nl('reggaeton', 'club', 16, '0:24 3:24 6:24 8:24 10:24 14:24'),
+];
+const LEAD_PATTERNS = [
+  nl('hook', 'phonk', 32, '0:31 4:29 8:27 12:25 16:24 20:25 22:27 24:29 28:27'),
+  nl('siren', 'phonk', 32, '0:36 8:34 16:32 24:31'),
+  nl('stab', 'phonk', 16, '0:31 3:31 6:29 10:27 13:29'),
+  nl('arp', 'phonk', 16, '0:24 2:27 4:29 6:31 8:32 10:31 12:29 14:27'),
+  nl('pulse', 'phonk', 16, '0:31 2:31 4:31 6:31 8:29 10:29 12:27 14:27'),
+  nl('dark', 'phonk', 16, '0:27 3:25 6:24 10:25 12:27'),
+  nl('pluck', 'trap', 16, '0:31 6:29 10:27'),
+  nl('bell', 'trap', 16, '0:36 4:34 8:32 11:31 14:29'),
+  nl('rave', 'club', 16, '2:31 6:31 10:31 14:34'),
+  nl('acid', 'club', 16, '0:24 1:24 3:36 5:24 7:27 8:24 10:36 12:31 14:24'),
+];
+const KEYS_PATTERNS = [
+  nl('pad', 'phonk', 32, '0:12 16:20 28:19'),
+  nl('prog', 'phonk', 32, '0:12 8:20 16:22 24:12'),
+  nl('long', 'phonk', 32, '0:12 16:15'),
+  nl('memphis', 'phonk', 16, '0:12 6:15 12:17'),
+  nl('half', 'trap', 16, '0:12 8:15'),
+  nl('pluck', 'trap', 16, '0:12 2:12 4:15 6:15 8:17 10:17 12:15 14:12'),
+  nl('stabs', 'club', 16, '2:12 6:12 10:12 14:15'),
+  nl('house', 'club', 16, '2:12 5:12 10:12 13:15'),
+];
+const VOX_PATTERNS = [
+  nl('hook', 'phonk', 32, '0:31 6:29 12:27 16:31 22:29 28:27'),
+  nl('chant', 'phonk', 16, '0:24 6:24 10:27'),
+  nl('call', 'phonk', 16, '0:31 3:31 8:29 12:27'),
+  nl('long', 'phonk', 16, '0:29 8:27'),
+  nl('chops', 'trap', 16, '0:24 2:24 4:27 6:24 8:29 10:27 12:24'),
+  nl('adlib', 'trap', 32, '10:29 28:31'),
+  nl('rise', 'club', 16, '0:24 4:25 8:27 12:29 14:31'),
+  nl('stacc', 'club', 16, '2:31 6:31 10:34 14:31'),
+];
+const NOTE_LIBS = { bass: BASS_PATTERNS, cow: COW_PATTERNS, lead: LEAD_PATTERNS, keys: KEYS_PATTERNS, vox: VOX_PATTERNS };
+function applyNotePattern(p, key, id, scale) {      // nadpisuje tylko jeden rząd nut; false dla nieznanego wzoru
+  const lib = NOTE_LIBS[key], b = lib && lib.find(x => x.id === id); if (!b) return false;
+  p[key] = arr(p.bars * 16, i => { const n = b.notes[i % b.notes.length]; return n === null ? null : snapToScale(n, scale, key); });
+  return true;
+}
+
+/* style: jeden wybór ustawia spójnie tempo, skalę, silnik, brzmienia i wzory wszystkich ścieżek oraz scenę auta w dropach */
+const sty = (id, group, bpm, scale, engine, kit, ty, pat, extra = {}) => ({ id, group, bpm, scale, engine, kit, ...ty, ...pat, ...extra });
+const kit = (kick, snare, clap, hat, perc) => ({ kick, snare, clap, hat, perc });
+const STYLES = [
+  sty('drift', 'phonk', 140, 'phrygian', 'ae86', kit('punch', 'snap', 'tight', 'metal', 'tom'), { bassType: 'punch', cowType: 'classic', leadType: 'saw', keysType: 'pad', voxType: 'aah', chord: 'triad', swing: 8, humanize: 20 }, { drum: 'drift', bass: 'drift', cow: 'drift', lead: 'hook', keys: 'pad', vox: 'hook' }, { car: 'drift' }),
+  sty('touge', 'phonk', 150, 'phrygian', 'sr20', kit('hard', 'snap', 'tight', 'crisp', 'block'), { bassType: 'growl', cowType: 'bright', leadType: 'scream', keysType: 'stab', voxType: 'chop', chord: 'power', swing: 4, humanize: 15 }, { drum: 'touge', bass: 'touge', cow: 'gallop', lead: 'stab', keys: 'stabs', vox: 'chops' }, { car: 'pull' }),
+  sty('memphis', 'phonk', 130, 'minor', 'ls3', kit('deep', 'dark', 'classic', 'dark', 'conga'), { bassType: 'sub', cowType: 'dark', leadType: 'sine', keysType: 'organ', voxType: 'ooh', chord: 'seventh', swing: 14, humanize: 25 }, { drum: 'memphis', bass: 'memphis', cow: 'sparse', lead: 'dark', keys: 'memphis', vox: 'long' }, { car: 'cruise' }),
+  sty('halftime', 'phonk', 140, 'phrygian', 'rb26', kit('deep', 'dark', 'wide', 'dark', 'tom'), { bassType: 'reese', cowType: 'ring', leadType: 'square', keysType: 'strings', voxType: 'aah', chord: 'triad', swing: 6, humanize: 18 }, { drum: 'halftime', bass: 'halftime', cow: 'descend', lead: 'siren', keys: 'long', vox: 'long' }, { car: 'idle' }),
+  sty('funk', 'phonk', 130, 'dominant', 'jz2', kit('punch', 'tight', 'classic', 'crisp', 'conga'), { bassType: 'punch', cowType: 'bright', leadType: 'pluck', keysType: 'epiano', voxType: 'chop', chord: 'seventh', swing: 16, humanize: 22 }, { drum: 'funk', bass: 'funk', cow: 'bounce', lead: 'pulse', keys: 'stabs', vox: 'chops' }, { car: 'cruise' }),
+  sty('rave', 'phonk', 145, 'harmonic', 'v10', kit('hard', 'snap', 'wide', 'air', 'tom'), { bassType: 'dist', cowType: 'bell', leadType: 'saw', keysType: 'stab', voxType: 'chop', chord: 'power', swing: 0, humanize: 8 }, { drum: 'rave', bass: 'rave', cow: 'eighths', lead: 'rave', keys: 'stabs', vox: 'stacc' }, { car: 'pull' }),
+  sty('dark', 'phonk', 138, 'phrygian', 'b13', kit('punch', 'dark', 'tight', 'dark', 'block'), { bassType: 'dist', cowType: 'dark', leadType: 'sine', keysType: 'strings', voxType: 'ooh', chord: 'sus', swing: 5, humanize: 18 }, { drum: 'dark', bass: 'dark', cow: 'call', lead: 'dark', keys: 'long', vox: 'chant' }, { car: 'idle' }),
+  sty('trap', 'trap', 140, 'minor', 'v8flat', kit('deep', 'trap', 'trap', 'crisp', 'tom'), { bassType: 'sub', cowType: 'bell', leadType: 'pluck', keysType: 'pad', voxType: 'chop', chord: 'triad', swing: 0, humanize: 10 }, { drum: 'trap', bass: 'trap', cow: 'offbeat', lead: 'pluck', keys: 'half', vox: 'adlib' }, { car: null }),
+  sty('drill', 'trap', 142, 'minor', 'flat6', kit('deep', 'dark', 'classic', 'dark', 'block'), { bassType: 'boom', cowType: 'dark', leadType: 'bell', keysType: 'strings', voxType: 'ooh', chord: 'sus', swing: 0, humanize: 12 }, { drum: 'drill', bass: 'drill', cow: 'drill', lead: 'bell', keys: null, vox: 'adlib' }, { car: null }),
+  sty('plug', 'trap', 150, 'pentatonic', 'v6', kit('soft', 'trap', 'wide', 'air', 'bongo'), { bassType: 'fm', cowType: 'bell', leadType: 'pluck', keysType: 'epiano', voxType: 'ooh', chord: 'seventh', swing: 4, humanize: 14 }, { drum: 'plug', bass: 'plug', cow: 'triplet', lead: 'pluck', keys: 'pluck', vox: 'long' }, { car: null }),
+  sty('boombap', 'trap', 90, 'minor', 'ls3', kit('soft', 'snap', 'classic', 'dark', 'conga'), { bassType: 'sub', cowType: 'wood', leadType: 'sine', keysType: 'epiano', voxType: 'aah', chord: 'seventh', swing: 20, humanize: 28 }, { drum: 'boombap', bass: 'boombap', cow: 'call', lead: 'dark', keys: 'memphis', vox: 'long' }, { car: null }),
+  sty('house', 'club', 124, 'harmonic', 'flat6', kit('punch', 'tight', 'classic', 'crisp', 'conga'), { bassType: 'punch', cowType: 'bright', leadType: 'saw', keysType: 'stab', voxType: 'chop', chord: 'seventh', swing: 0, humanize: 6 }, { drum: 'house', bass: 'house', cow: 'house', lead: 'rave', keys: 'house', vox: 'stacc' }, { car: 'pull' }),
+  sty('techno', 'club', 132, 'minor', 'ej20', kit('hard', 'snap', 'tight', 'metal', 'block'), { bassType: 'dist', cowType: 'classic', leadType: 'square', keysType: 'stab', voxType: 'chop', chord: 'power', swing: 0, humanize: 4 }, { drum: 'techno', bass: 'techno', cow: 'techno', lead: 'acid', keys: 'stabs', vox: null }, { car: 'cruise' }),
+  sty('dnb', 'club', 174, 'phrygian', 'rotary', kit('hard', 'snap', 'classic', 'crisp', 'tom'), { bassType: 'reese', cowType: 'ring', leadType: 'scream', keysType: 'pad', voxType: 'aah', chord: 'triad', swing: 0, humanize: 6 }, { drum: 'dnb', bass: 'dnb', cow: 'tresillo', lead: 'siren', keys: 'prog', vox: 'rise' }, { car: 'pull' }),
+];
+const styleById = id => STYLES.find(x => x.id === id) || null;
+function applyStyle(P, id) {                         // zmienia projekt w miejscu; false dla nieznanego stylu
+  const st = styleById(id); if (!st) return false;
+  P.bpm = st.bpm; P.scale = st.scale; P.engine = st.engine; P.kit = { ...P.kit, ...st.kit };
+  for (const k of ['bassType', 'cowType', 'leadType', 'keysType', 'voxType', 'chord', 'swing', 'humanize']) P[k] = st[k];
+  for (const p of P.patterns) {
+    applyDrumPattern(p, st.drum);
+    for (const k of NOTE_KEYS) { if (st[k]) applyNotePattern(p, k, st[k], st.scale); else p[k] = arr(p.bars * 16, () => null); }
+  }
+  for (const sec of P.sections) {                     // warstwy: melodie we wszystkich sekcjach z perkusją, scena auta w dropach
+    if (sec.kind === 'drop' || sec.kind === 'build') for (const k of ['lead', 'keys', 'vox']) if (st[k]) sec.layers[k] = 1;
+    if (sec.kind === 'drop') { if (st.car) { sec.car = st.car; sec.layers.car = 1; } else sec.car = 'auto'; }
+  }
   return true;
 }
 function resizePattern(p, bars) {                // wydłużanie powtarza zawartość, skracanie ją ucina
@@ -212,7 +313,8 @@ function cleanPattern(src, id) {
   const out = { id, name: String(src.name || id).slice(0, 16), bars };
   for (const k of ALL_KEYS) {
     const a = ok(src[k]) ? src[k] : null;
-    if (NOTE_KEYS.includes(k)) out[k] = a ? a.map(v => (v === null || v === undefined || !Number.isFinite(+v)) ? null : Math.round(clampN(v, -12, 40, 0))) : arr(n, () => null);
+    if (ROLL_KEYS.includes(k)) out[k] = a ? a.map(v => (RATCHETS.includes(+v) ? +v : 0)) : arr(n, () => 0);
+    else if (NOTE_KEYS.includes(k)) out[k] = a ? a.map(v => (v === null || v === undefined || !Number.isFinite(+v)) ? null : Math.round(clampN(v, -12, 40, 0))) : arr(n, () => null);
     else out[k] = a ? a.map(v => clampN(v, 0, 1, 0)) : arr(n, () => 0);
   }
   return out;

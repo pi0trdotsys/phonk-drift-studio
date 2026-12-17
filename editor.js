@@ -2,7 +2,8 @@
 /* ================================================================ edytor */
 const TAB_IDS = ['seq', 'carfx', 'bass', 'cow', 'lead', 'keys', 'vox', 'sound', 'eq', 'eng', 'sec'];
 const ROLL_ROOT = { bass: 0, cow: 24, lead: 24, keys: 12, vox: 24 };
-let roll = null, velMode = false, page = 0;
+let roll = null, velMode = false, rollMode = false, page = 0;
+const nextRoll = v => RATCHETS[(Math.max(0, RATCHETS.indexOf(v)) + 1) % RATCHETS.length];
 const VEL_STEPS = [1, .65, .35];
 
 const curPat = () => patOfSec(P, P.sections[clamp(sel, 0, P.sections.length - 1)]);
@@ -86,19 +87,23 @@ function drumLib(pat) {
   });
   return lab;
 }
-/* wybór gotowego wzoru basu 808: nadpisuje nuty basu bieżącego wzoru (przyciągnięte do skali, można cofnąć) */
-function bassLib(pat) {
-  const lab = el('label', 'pl2', `${esc(t('bp.label'))} <select aria-label="${esc(t('bp.label'))}"><option value="">${esc(t('bp.choose'))}</option>${BP_GROUPS.map(g => `<optgroup label="${esc(t('bpg.' + g))}">${BASS_PATTERNS.filter(b => b.group === g).map(b => `<option value="${b.id}">${esc(t('bp.' + b.id))}</option>`).join('')}</optgroup>`).join('')}</select>`);
-  lab.dataset.tip = t('bp.tip');
+/* wybór gotowego wzoru nut dla ścieżki melodycznej (bas 808, cowbell, lead, klawisze, wokal): nadpisuje jej rząd w bieżącym wzorze,
+   nuty są przyciągane do skali, reszta ścieżek zostaje, całość można cofnąć */
+const LIB_PRE = { bass: 'bp', cow: 'cp', lead: 'lp', keys: 'kp', vox: 'vp' };
+function noteLib(pat, key) {
+  const pre = LIB_PRE[key], lib = NOTE_LIBS[key];
+  const lab = el('label', 'pl2', `${esc(t(pre + '.label'))} <select aria-label="${esc(t(pre + '.label'))}"><option value="">${esc(t('bp.choose'))}</option>${BP_GROUPS.map(g => `<optgroup label="${esc(t('bpg.' + g))}">${lib.filter(b => b.group === g).map(b => `<option value="${b.id}">${esc(t(pre + '.' + b.id))}</option>`).join('')}</optgroup>`).join('')}</select>`);
+  lab.dataset.tip = t(key === 'bass' ? 'bp.tip' : 'np.tip');
   $('select', lab).addEventListener('change', e => {
     const id = e.target.value; if (!id) return;
-    mutate(() => applyBassPattern(pat, id, P.scale)); refreshAll(); flash(t('msg.bp', { name: t('bp.' + id) }));
+    mutate(() => applyNotePattern(pat, key, id, P.scale)); refreshAll(); flash(t(key === 'bass' ? 'msg.bp' : 'msg.np', { name: t(pre + '.' + id) }));
   });
   return lab;
 }
 /* siatka kroków: perkusja (rzędy DRUM_ROWS) i efekty auta (CARFX_ROWS); prefix wybiera nazwy rzędów w słowniku */
 function paneGrid(pane, DR, prefix) {
   const pat = curPat(), ps = pageStart(), n = pageLen(pat), rowName = k => t(prefix + '.' + k);
+  if (!pat.hatR) pat.hatR = arr(pat.kick.length, () => 0);
   const pb = patBar(pat, false);
   if (prefix === 'drum') pb.appendChild(drumLib(pat));
   pane.appendChild(pb);
@@ -116,14 +121,23 @@ function paneGrid(pane, DR, prefix) {
       const v = pat[k][ps + i], c = el('button', 'sq-c' + (Math.floor(i / 4) % 2 ? ' g' : '') + (i % 16 === 0 && i > 0 ? ' bar2' : '') + (v > 0 ? ' on' : ''));
       c.dataset.k = k; c.dataset.i = i; c.dataset.r = r; c.style.setProperty('--v', v > 0 ? v : 0); c.tabIndex = (r === 0 && i === 0) ? 0 : -1;
       c.setAttribute('aria-pressed', v > 0); labelCell(c, nm, ps + i, v);
+      if (k === 'hat') markRoll(c);
       (seqCols[i] || (seqCols[i] = [])).push(c); g.appendChild(c);
     }
     row.appendChild(g); wrap.appendChild(row);
   });
-  function labelCell(c, nm, abs, v) { c.setAttribute('aria-label', t('seq.cell', { name: nm, bar: Math.floor(abs / 16) + 1, step: abs % 16 + 1, state: v > 0 ? (v >= .99 ? t('seq.on') : t('seq.vel', { v: Math.round(v * 100) })) : t('seq.off') })); }
+  function labelCell(c, nm, abs, v) {
+    const rl = c.dataset.k === 'hat' && v > 0 && pat.hatR[abs] > 0 ? ', ' + t('seq.roll', { n: pat.hatR[abs] }) : '';
+    c.setAttribute('aria-label', t('seq.cell', { name: nm, bar: Math.floor(abs / 16) + 1, step: abs % 16 + 1, state: (v > 0 ? (v >= .99 ? t('seq.on') : t('seq.vel', { v: Math.round(v * 100) })) : t('seq.off')) + rl }));
+  }
+  function markRoll(c) { const r = c.dataset.k === 'hat' ? pat.hatR[ps + +c.dataset.i] : 0; c.classList.toggle('rt', r > 0); if (r > 0) c.dataset.rt = '×' + r; else delete c.dataset.rt; }
+  const setRoll = (c, r) => {                          // ustawia roll na kroku hi-hata (włącza krok, jeśli był pusty)
+    const i = +c.dataset.i; if (r > 0 && !(pat.hat[ps + i] > 0)) setCell(c, 1);
+    pat.hatR[ps + i] = r; markRoll(c); labelCell(c, rowName('hat'), ps + i, pat.hat[ps + i]); if (r > 0) auditionDrum('hat', 1);
+  };
   const setCell = (c, v) => {
     const k = c.dataset.k, i = +c.dataset.i; if (pat[k][ps + i] === v) return;
-    pat[k][ps + i] = v; c.classList.toggle('on', v > 0); c.style.setProperty('--v', v); c.setAttribute('aria-pressed', v > 0); labelCell(c, rowName(k), ps + i, v);
+    pat[k][ps + i] = v; if (k === 'hat' && v === 0) { pat.hatR[ps + i] = 0; markRoll(c); } c.classList.toggle('on', v > 0); c.style.setProperty('--v', v); c.setAttribute('aria-pressed', v > 0); labelCell(c, rowName(k), ps + i, v);
     if (v > 0) auditionDrum(k, v);
   };
   let paint = null;
@@ -136,7 +150,8 @@ function paneGrid(pane, DR, prefix) {
   wrap.addEventListener('pointerdown', e => {
     const c = e.target.closest('.sq-c'); if (!c) return; e.preventDefault(); snap(); c.focus({ preventScroll: true });
     const k = c.dataset.k, i = +c.dataset.i, cur = pat[k][ps + i];
-    if (velMode) { paint = 'vel'; setCell(c, nextVel(cur)); } else { paint = cur > 0 ? 0 : 1; setCell(c, paint); }
+    if (rollMode && k === 'hat') { paint = 'vel'; setRoll(c, nextRoll(pat.hatR[ps + i])); }
+    else if (velMode) { paint = 'vel'; setCell(c, nextVel(cur)); } else { paint = cur > 0 ? 0 : 1; setCell(c, paint); }
     if (e.pointerType !== 'mouse') try { wrap.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
   });
   wrap.addEventListener('pointermove', e => {
@@ -155,20 +170,29 @@ function paneGrid(pane, DR, prefix) {
     else if (e.key === 'Home') { e.preventDefault(); col = 0; } else if (e.key === 'End') { e.preventDefault(); col = n - 1; }
     else if (e.key === 'PageDown' && page < pageCount(pat) - 1) { e.preventDefault(); page++; renderEditor(); const nc = $('.sq-c'); if (nc) nc.focus(); return; }
     else if (e.key === 'PageUp' && page > 0) { e.preventDefault(); page--; renderEditor(); const nc = $('.sq-c'); if (nc) nc.focus(); return; }
-    else if (e.key.toLowerCase() === 'v' && !e.ctrlKey && !e.metaKey) {
+    else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey && c.dataset.k === 'hat') {
+      e.preventDefault(); e.stopPropagation(); snap(); setRoll(c, nextRoll(pat.hatR[ps + col])); save(); renderArrangement(); announce(c.getAttribute('aria-label')); return;
+    } else if (e.key.toLowerCase() === 'v' && !e.ctrlKey && !e.metaKey) {
       e.preventDefault(); e.stopPropagation(); snap(); const k = c.dataset.k, cur = pat[k][ps + col]; setCell(c, nextVel(cur)); save(); renderArrangement(); announce(c.getAttribute('aria-label')); return;
     } else return;
     const nc = cellOf(r, col); if (nc && nc !== c) { c.tabIndex = -1; nc.tabIndex = 0; nc.focus(); }
   });
   wrap.addEventListener('click', e => {                // klawiatura (Enter/Spacja) wywołuje click z detail = 0
     if (e.detail !== 0) return; const c = e.target.closest('.sq-c'); if (!c) return;
-    snap(); const k = c.dataset.k, cur = pat[k][ps + +c.dataset.i]; setCell(c, velMode ? nextVel(cur) : (cur > 0 ? 0 : 1)); save(); tutTouch(); renderArrangement(); announce(c.getAttribute('aria-label'));
+    snap(); const k = c.dataset.k, cur = pat[k][ps + +c.dataset.i];
+    if (rollMode && k === 'hat') setRoll(c, nextRoll(pat.hatR[ps + +c.dataset.i])); else setCell(c, velMode ? nextVel(cur) : (cur > 0 ? 0 : 1));
+    save(); tutTouch(); renderArrangement(); announce(c.getAttribute('aria-label'));
   });
   main.appendChild(wrap);
   const side = el('div', 'sq-side');
   const vb = el('button', 'btn' + (velMode ? ' on' : ''), esc(t('seq.velmode'))); vb.setAttribute('aria-pressed', velMode); vb.dataset.tip = t('tip.velmode');
   vb.addEventListener('click', () => { velMode = !velMode; renderEditor(); });
   side.appendChild(vb);
+  if (prefix === 'drum') {
+    const rb = el('button', 'btn' + (rollMode ? ' on' : ''), esc(t('seq.rollmode'))); rb.setAttribute('aria-pressed', rollMode); rb.dataset.tip = t('tip.rollmode');
+    rb.addEventListener('click', () => { rollMode = !rollMode; renderEditor(); });
+    side.appendChild(rb);
+  }
   const gk = el('div', 'devs-mini');
   gk.appendChild(Knob({ id: 'kn-swing', label: t('seq.swing'), min: 0, max: 100, step: 1, def: 0, size: 40, sm: true, tip: t('tip.swing'), get: () => P.swing, set: v => { P.swing = v; }, commit: save, fmt: v => Math.round(v) + '%', color: COL.drums }));
   gk.appendChild(Knob({ id: 'kn-human', label: t('seq.human'), min: 0, max: 100, step: 1, def: 0, size: 40, sm: true, tip: t('tip.human'), get: () => P.humanize, set: v => { P.humanize = v; }, commit: save, fmt: v => Math.round(v) + '%', color: COL.drums }));
@@ -180,7 +204,7 @@ function paneGrid(pane, DR, prefix) {
 function paneRoll(pane, key) {
   const pat = curPat(), ps = pageStart(), n = pageLen(pat), rows = scaleRows(P.scale, key), RH = isTouch() ? 30 : 22, col = COL[key], rootSemi = ROLL_ROOT[key];
   const pb = patBar(pat, true);
-  if (key === 'bass') pb.appendChild(bassLib(pat));
+  pb.appendChild(noteLib(pat, key));
   pane.appendChild(pb);
   const host = el('div', 'pr'), keys = el('div', 'pr-keys'), gw = el('div', 'pr-grid'), cv = el('canvas'), ph = el('div', 'pr-ph');
   rows.forEach(s => { const nm = noteName(P, s); keys.appendChild(el('div', 'pr-key' + (nm.includes('#') ? ' blk' : '') + (s === rootSemi ? ' root' : ''), nm)); });

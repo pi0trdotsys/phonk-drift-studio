@@ -400,6 +400,7 @@ function doRedo() { if (redo()) { refreshAll(); flash(t('msg.redone')); } else f
 function syncTransport() {
   $('#bpm').value = P.bpm; $('#loop').value = P.loop; $('#projName').value = P.name || ''; $('#projName').placeholder = t('proj.untitled');
   $('#key').innerHTML = arr(12, i => i - 5).map(tr => `<option value="${tr}"${tr === P.transpose ? ' selected' : ''}>${NAMES[((tr % 12) + 12) % 12]} ${esc(t('key.minor'))}</option>`).join('');
+  $('#styleSel').innerHTML = `<option value="">${esc(t('style.choose'))}</option>` + BP_GROUPS.map(g => `<optgroup label="${esc(t('bpg.' + g))}">${STYLES.filter(x => x.group === g).map(x => `<option value="${x.id}">${esc(t('st.' + x.id))} (${x.bpm})</option>`).join('')}</optgroup>`).join('');
   [...$('#loop').options].forEach(o => { o.textContent = t('loop.' + o.value); }); $('#loop').querySelector('[value="range"]').disabled = !P.loopRange;
 }
 function refreshAll() {
@@ -423,6 +424,10 @@ function initUI() {
   $('#zoomIn').addEventListener('click', () => setZoom(ZOOM * 1.25)); $('#zoomOut').addEventListener('click', () => setZoom(ZOOM / 1.25));
   $('#bpm').addEventListener('change', e => { snap(); P.bpm = clamp(Math.round(+e.target.value) || 140, 90, 190); e.target.value = P.bpm; if (G) applyParams(G); save(); renderArrangement(); });
   $('#key').addEventListener('change', e => { snap(); P.transpose = +e.target.value; save(); renderEditor(); });
+  $('#styleSel').addEventListener('change', e => {
+    const id = e.target.value; if (!id) return;
+    snap(); applyStyle(P, id); save(); refreshAll(); flash(t('msg.style', { name: t('st.' + id) }));
+  });
   $('#loop').addEventListener('change', e => { P.loop = e.target.value; save(); renderArrangement(); });
   $('#projName').addEventListener('change', e => { P.name = e.target.value.slice(0, 40) || null; save(); });
   $('#file').addEventListener('change', e => { if (e.target.files[0]) openProject(e.target.files[0]); e.target.value = ''; });
