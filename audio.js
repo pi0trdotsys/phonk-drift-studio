@@ -27,11 +27,26 @@ const ENGINES = {
   vr38: { div: 20, low: 1.1, roll: 1.75, rasp: .0005, turbo: 1.7, drive: 2.9, odd: .15, hi: 0, vtec: 0, vtecAmt: 0, pops: 1.2, group: 'jp' },     // Nissan VR38DETT (GT-R): twin-turbo V6, gruby i techniczny
   b13: { div: 30, low: 0, roll: .5, rasp: .002, turbo: 0, drive: 3.8, odd: 0, hi: .5, vtec: 0, vtecAmt: 0, pops: 1.8, group: 'jp' },              // Mazda 13B: dwuwirnikowy Wankel, ostry i chropawy
   ej20: { div: 30, low: .7, roll: 1.2, rasp: .0006, turbo: .9, drive: 2.4, odd: .9, hi: 0, vtec: 0, vtecAmt: 0, pops: 1.1, group: 'jp' },        // Subaru EJ20: bokser, nierówny „bulgot"
+  s2000: { div: 30, low: .1, roll: .6, rasp: .0016, turbo: 0, drive: 1.7, odd: 0, hi: 1.1, vtec: 6000, vtecAmt: 2.4, pops: .4, group: 'jp' },     // Honda S2000 F20C: wolnossący krzykacz do 9000 obr./min
+  evo: { div: 30, low: .8, roll: 1.2, rasp: .0012, turbo: 1.7, drive: 3.4, odd: .6, hi: .3, vtec: 0, vtecAmt: 0, pops: 1.5, group: 'jp' },        // Mitsubishi 4G63 (Evo): rajdowy turbo R4, szorstki, antylag
+  vq35: { div: 20, low: .8, roll: 1.55, rasp: .0005, turbo: 0, drive: 2.5, odd: .3, hi: 0, vtec: 0, vtecAmt: 0, pops: .9, group: 'jp' },            // Nissan VQ35DE: wolnossący V6, pełny i gładki
+  r26b: { div: 15, low: 0, roll: .45, rasp: .002, turbo: 0, drive: 3.6, odd: 0, hi: 1.5, vtec: 0, vtecAmt: 0, pops: .6, group: 'jp' },             // Mazda R26B: czterowirnikowy Wankel z Le Mans, przeszywający wrzask
   /* amerykańskie i europejskie */
   ls3: { div: 15, low: 1.6, roll: 1.8, rasp: .0003, turbo: 0, drive: 3.3, odd: .6, hi: 0, vtec: 0, vtecAmt: 0, pops: 1.2, group: 'us' },          // Chevrolet LS3: V8 cross-plane, bardzo niski i głęboki
   v8flat: { div: 15, low: .2, roll: .7, rasp: .0007, turbo: 0, drive: 1.9, odd: 0, hi: .9, vtec: 0, vtecAmt: 0, pops: .6, group: 'eu' },         // V8 flat-plane (Ferrari): wysoki wrzask
   flat6: { div: 20, low: .5, roll: .95, rasp: .0006, turbo: .4, drive: 2.3, odd: .55, hi: .45, vtec: 0, vtecAmt: 0, pops: .8, group: 'eu' },     // Porsche 911: bokser R6
+  hemi: { div: 15, low: 2.4, roll: 2.3, rasp: .0007, turbo: 0, drive: 5, odd: 1.4, hi: 0, vtec: 0, vtecAmt: 0, pops: 1.4, group: 'us' },          // Dodge Hemi V8: muscle car, ciężki i nierówny łomot
+  coyote: { div: 15, low: .7, roll: 1.15, rasp: .0005, turbo: 0, drive: 2.6, odd: .25, hi: .35, vtec: 0, vtecAmt: 0, pops: 1, group: 'us' },       // Ford Coyote 5.0: nowoczesny V8, równiejszy i jaśniejszy
+  hellcat: { div: 15, low: 1.4, roll: 1.25, rasp: .0004, turbo: 0, drive: 3, odd: .5, hi: .1, vtec: 0, vtecAmt: 0, pops: 1.3, sc: 2.2, group: 'us' },  // Dodge Hellcat: V8 z kompresorem (wycie)
+  viper: { div: 12, low: 1.5, roll: 1.5, rasp: .0003, turbo: 0, drive: 3.6, odd: .5, hi: 0, vtec: 0, vtecAmt: 0, pops: 1.1, group: 'us' },       // Dodge Viper: gigantyczny V10
+  audi5: { div: 24, low: .5, roll: 1, rasp: .0006, turbo: 1.1, drive: 2.4, odd: 1, hi: .2, vtec: 0, vtecAmt: 0, pops: 1.4, group: 'eu' },          // Audi 2.5 TFSI: pięciocylindrowy turbo, nierówny „śpiew"
+  s54: { div: 20, low: .1, roll: .75, rasp: .0008, turbo: 0, drive: 2, odd: 0, hi: .85, vtec: 0, vtecAmt: 0, pops: .6, group: 'eu' },              // BMW S54: wolnossący R6 do 8000 obr./min
+  amgv8: { div: 15, low: 1.1, roll: 1.6, rasp: .0006, turbo: 1.4, drive: 3.9, odd: .45, hi: .3, vtec: 0, vtecAmt: 0, pops: 1.8, group: 'eu' },    // Mercedes-AMG 4.0: biturbo hot-vee, szczekający
+  f12: { div: 10, low: .05, roll: .6, rasp: .0004, turbo: 0, drive: 1.9, odd: 0, hi: 1.4, vtec: 0, vtecAmt: 0, pops: .5, group: 'eu' },            // Ferrari V12: długie wysokie wycie
+  vr6: { div: 20, low: .6, roll: 1.3, rasp: .0007, turbo: 0, drive: 2.8, odd: .5, hi: .05, vtec: 0, vtecAmt: 0, pops: .8, group: 'eu' },          // VW VR6: wąski V6, ciepły i zbity
+  w16: { div: 7.5, low: .3, roll: 1, rasp: .0004, turbo: 2, drive: 2.6, odd: 0, hi: .1, vtec: 0, vtecAmt: 0, pops: 1, group: 'eu' },               // Bugatti W16: cztery turbiny
   v10: { div: 12, low: .3, roll: .8, rasp: .0005, turbo: 0, drive: 2.1, odd: 0, hi: .65, vtec: 0, vtecAmt: 0, pops: .7, group: 'eu' },           // V10 (Lamborghini)
+  i3: { div: 40, low: .4, roll: .95, rasp: .0008, turbo: 1.4, drive: 2.5, odd: .8, hi: .2, vtec: 0, vtecAmt: 0, pops: 1.5, group: 'gen' },        // trzycylindrowy turbo (GR Yaris): nierówny terkot
   /* ogólne (starsze projekty) */
   v6: { div: 20, low: .5, roll: 1.05, rasp: .00045, turbo: 1, drive: 2.2, odd: 0, hi: 0, vtec: 0, vtecAmt: 0, pops: 1, group: 'gen' },
   v8: { div: 15, low: .9, roll: 1.25, rasp: .0003, turbo: .35, drive: 2.6, odd: 0, hi: 0, vtec: 0, vtecAmt: 0, pops: 1, group: 'gen' },
@@ -238,7 +253,7 @@ function engineSchedule(E, t0, dur, fn, dt = .04) {
   for (let i = 0; i <= n; i++) {
     const u = Math.min(i * dt, dur), v = fn(u), t = t0 + u;
     ramp(E.cs.offset, v.rpm / E.div, t, i); ramp(E.thr.gain, .45 + .55 * v.thr, t, i); ramp(E.amp.gain, v.amp, t, i);
-    ramp(E.tg.gain, .05 * E.turbo * v.thr * Math.pow(v.rpm / 8000, 2), t, i); ramp(E.pan.pan, v.pan || 0, t, i);
+    ramp(E.tg.gain, .05 * E.turbo * v.thr * Math.pow(v.rpm / 8000, 2) + .04 * (E.T.sc || 0) * (.35 + .65 * v.thr) * (v.rpm / 8000), t, i); ramp(E.pan.pan, v.pan || 0, t, i);
     if (E.T.vtec) { const x = clamp((v.rpm - E.T.vtec) / 700, 0, 1); ramp(E.hiG.gain, E.hiBase + E.T.vtecAmt * x * x * (3 - 2 * x), t, i); }   // VTEC: po przełączeniu krzywek góra widma „wchodzi" 
   }
 }
@@ -324,6 +339,30 @@ function carScene(G, sec) {
     out.calls.push([.15 * bar, tt => V.screech(G, tt, Math.min(dur - .3, bar * 1.8), -.35)]);
     if (sec.bars >= 3) out.calls.push([2.1 * bar, tt => V.screech(G, tt, Math.min(dur - 2.1 * bar, bar * 1.7), .4)]);
     for (let b = 0; b < sec.bars; b++) out.calls.push([b * bar + bar * .55, tt => V.chirp(G, tt, .8, (rnd(p.seed, b, 77) - .5) * 1.2)]);
+  } else if (scene === 'limiter') {                    // odcinacz zapłonu: silnik „odbija się" od ogranicznika obrotów
+    const hz = 11, cuts = Math.floor(dur * hz); out.dt = .01;
+    out.fn = u => { const cut = (u * hz) % 1 < .4; return { rpm: 7700 - (cut ? 340 : 0) + 60 * Math.sin(2 * Math.PI * 3 * u), amp: cut ? .3 : .95, thr: cut ? .15 : 1, pan: .15 * Math.sin(2 * Math.PI * u / bar) }; };
+    for (let i = 0; i < cuts && out.pops.length < 48; i += 3) out.pops.push(i / hz + .01);
+  } else if (scene === 'launch') {                     // launch control: wysokie obroty z antylagiem, potem ostry start z poślizgiem
+    const tl = Math.max(.6, dur * .5), rest = Math.max(dur - tl, .3);
+    out.fn = u => {
+      const fade = clamp((dur - u) / .05, 0, 1);
+      if (u < tl) return { rpm: 4300 + 380 * Math.sin(2 * Math.PI * 7 * u) + 250 * (u / tl), amp: .85 * fade, thr: 1 };
+      return { rpm: 5000 + 2900 * Math.pow(clamp((u - tl) / rest, 0, 1), .75), amp: .95 * fade, thr: 1, pan: .1 * Math.sin(2 * Math.PI * 1.6 * (u - tl)) };
+    };
+    out.calls.push([0, tt => V.antilag(G, tt, tl - .05)], [tl, tt => V.screech(G, tt, Math.max(.4, Math.min(1.3, rest - .1)), 0)]);
+  } else if (scene === 'downshift') {                  // hamowanie silnikiem z redukcjami: po każdej obroty skaczą w górę, a wydech bulgocze
+    const n = dur > bar * 1.5 ? 3 : 2, L = dur / n, r0 = [6700, 6300, 5800], r1 = [3700, 3400, 3000];
+    out.fn = u => { const k = Math.min(n - 1, Math.floor(u / L)), x = clamp((u - k * L) / L, 0, 1), bl = k ? gs(u - k * L, .12, .07) : 0; return { rpm: lerp(r0[k], r1[k], Math.pow(x, 1.2)) + 400 * bl, amp: .65 + .25 * bl, thr: Math.min(1, 1.2 * bl) }; };
+    for (let k = 0; k < n; k++) {
+      if (k) out.calls.push([k * L - .1, tt => V.heeltoe(G, tt)]);
+      for (let j = 0; j < 5; j++) out.pops.push(k * L + L * .55 + j * .07 + rnd(p.seed, k, 60 + j) * .04);
+    }
+  } else if (scene === 'donut') {                      // bączek: obroty przy odcięciu, pisk opon krąży po panoramie
+    const T = bar * 1.5;
+    out.fn = u => { const ph = 2 * Math.PI * u / T; return { rpm: 5800 + 350 * Math.sin(2 * Math.PI * 4 * u) + 500 * Math.sin(ph), amp: .85, thr: .85, pan: .85 * Math.sin(ph) }; };
+    for (let s0 = 0, i = 0; s0 < dur - .5; s0 += T * .9, i++) out.calls.push([s0, tt => V.burnout(G, tt, Math.min(T * 1.1, dur - s0), i % 2 ? .6 : -.6)]);
+    for (let b = 0; b < sec.bars; b++) out.pops.push(b * bar + bar * .5, b * bar + bar * .56, b * bar + bar * .7);
   } else if (scene === 'passby') {                     // przejazd obok słuchacza: efekt Dopplera i przesunięcie panoramy
     const tc = dur * .5;
     out.fn = u => ({ rpm: 5000 * (1 + .13 * Math.tanh((tc - u) / (dur * .07))) + 600 * Math.tanh((u - dur * .1) / (dur * .25)), amp: .95 * Math.exp(-Math.pow((u - tc) / (dur * .26), 2)), thr: u < tc ? .9 : .1, pan: clamp((u - tc) / (dur * .3), -1, 1) });
@@ -336,7 +375,7 @@ function carScene(G, sec) {
 /* gra scenę auta (silnik + strzały + dodatki); używana przez sekcje i przez pady w zakładce Silnik */
 function playCarScene(G, t, sec) {
   const p = G.P, E = makeEngine(G), sc = carScene(G, sec);
-  engineSchedule(E, t, sc.len, sc.fn); E.start(t); E.stop(t + sc.len + .1);
+  engineSchedule(E, t, sc.len, sc.fn, sc.dt); E.start(t); E.stop(t + sc.len + .1);
   sc.blow.forEach(b => V.blow(G, t + b)); sc.pops.forEach((b, i) => V.pop(G, t + b, .4 + .6 * rnd(p.seed, i, 7), (rnd(p.seed, i, 8) - .5) * .8));
   sc.calls.forEach(([o, fn]) => fn(t + o));
   return sc.len;

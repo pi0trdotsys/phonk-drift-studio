@@ -318,6 +318,10 @@ const FX = {
   pops: () => { for (let i = 0; i < 7; i++) V.pop(G, AC.currentTime + .02 + i * .07 + Math.random() * .05, .4 + Math.random() * .6, (Math.random() - .5) * .8); },
   whisper: () => V.whisper(G, AC.currentTime + .02, ['a', 'o', 'e'][Math.floor(Math.random() * 3)], Math.random() < .4, (Math.random() - .5) * 1.4, .6 * P.k.unsettle),
   crash: () => V.crash(G, AC.currentTime + .02), hit: () => V.cow(G, AC.currentTime + .02, 24),
+  limiter: () => playCarScene(G, AC.currentTime + .03, sceneSec('limiter', 1)), launch: () => playCarScene(G, AC.currentTime + .03, sceneSec('launch', 2)),
+  downshift: () => playCarScene(G, AC.currentTime + .03, sceneSec('downshift', 2)), donut: () => playCarScene(G, AC.currentTime + .03, sceneSec('donut', 2)),
+  horn: () => V.horn(G, AC.currentTime + .02, .55), siren: () => V.siren(G, AC.currentTime + .02, 2.6), nitro: () => V.nitro(G, AC.currentTime + .02),
+  door: () => V.door(G, AC.currentTime + .02), gearwhine: () => V.gearwhine(G, AC.currentTime + .02, 2.4),
 };
 function revOn() {
   ensureAudio(); if (!liveEng) { liveEng = makeEngine(G); liveEng.start(AC.currentTime); liveEng.cs.offset.value = 850 / liveEng.div; }
@@ -332,7 +336,8 @@ function revOff() {
   for (let i = 0; i < 4; i++) V.pop(G, tt + .05 + i * .09 + Math.random() * .04, .5 + Math.random() * .5, (Math.random() - .5) * .8);
   V.blow(G, tt + .02, .8);
 }
-const PADS = [['rev', 'R'], ['blow', 'B'], ['screech', 'S'], ['pops', 'P'], ['shift', 'G'], ['burble', 'U'], ['chirp', 'K'], ['flutter', 'F'], ['burnout', 'O'], ['handbrake', 'D'], ['start', 'I'], ['passby', 'J'], ['whisper', 'W'], ['crash', 'C'], ['hit', 'H']];
+const PADS = [['rev', 'R'], ['blow', 'B'], ['screech', 'S'], ['pops', 'P'], ['shift', 'G'], ['burble', 'U'], ['chirp', 'K'], ['flutter', 'F'], ['burnout', 'O'], ['handbrake', 'D'], ['start', 'I'], ['passby', 'J'], ['whisper', 'W'], ['crash', 'C'], ['hit', 'H'],
+  ['limiter', 'L'], ['launch', 'A'], ['downshift', 'T'], ['donut', 'Y'], ['horn', 'N'], ['siren', 'E'], ['nitro', 'X'], ['door', 'Q'], ['gearwhine', 'M']];
 function paneEngine(pane) {
   const w = el('div', 'eng'), left = el('div'), right = el('div');
   left.innerHTML = `<canvas id="tach" width="200" height="200" role="img" aria-label="${esc(t('eng.tach'))}"></canvas>`;
