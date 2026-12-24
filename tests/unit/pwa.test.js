@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { ROOT, read } = require('./load');
 
 const swAssets = () => [...read('sw.js').match(/const ASSETS = \[([\s\S]*?)\];/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1] || 'index.html');
@@ -21,6 +22,17 @@ test('index.html ładuje tylko lokalne pliki, a każdy jest w pamięci offline',
 test('service worker: wszystkie ASSETS istnieją i jest wersja cache', () => {
   for (const f of swAssets()) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   assert.match(read('sw.js'), /const CACHE = 'phonk-studio-[\w.-]+'/);
+});
+
+test('service worker: aktywacja usuwa tylko własne stare pamięci (domenę dzielą też inne aplikacje)', async () => {
+  const sw = read('sw.js'), own = sw.match(/const CACHE = '([^']+)'/)[1], on = {}, waits = [];
+  const keys = new Set(['phonk-studio-v1', 'phonk-studio-abc1234', own, 'cutline-v17']);
+  vm.runInNewContext(sw, {
+    self: { addEventListener: (type, fn) => { on[type] = fn; }, clients: { claim: async () => {} } },
+    caches: { keys: async () => [...keys], delete: async k => keys.delete(k) },
+  });
+  on.activate({ waitUntil: p => waits.push(p) }); await Promise.all(waits);
+  assert.deepEqual([...keys].sort(), ['cutline-v17', own].sort());
 });
 
 test('manifest: wymagane pola i istniejące ikony', () => {
