@@ -100,7 +100,7 @@ npm test                          # syntax + unit + e2e
 | Command | What it does |
 |---|---|
 | `npm run check` | Checks script syntax and manifest validity |
-| `npm run test:unit` | 97 unit tests (`node:test`): project state and v2/v3 → v4 migration, sound-library tables, chords, car scenes, validation, patterns and scales, automation, undo/redo, share-link encoding, i18n dictionaries (both languages complete, plurals), colour contrast of both themes, quality check, WAV encoding, PWA and bundle consistency |
+| `npm run test:unit` | 98 unit tests (`node:test`): project state and v2/v3 → v4 migration, sound-library tables, chords, car scenes, validation, patterns and scales, automation, undo/redo, share-link encoding, i18n dictionaries (both languages complete, plurals), colour contrast of both themes, quality check, WAV encoding, PWA and bundle consistency |
 | `npm run test:e2e` | 122 browser tests (Playwright): editors, keyboard use, mixer, **every sound variant rendered offline (audible, finite, not clipping, distinct from its siblings)**, full-track presets, VTEC, tutorial, language and theme switching, axe accessibility scans, touch and pinch, section copy/paste/drag, loop range, zoom, automation (also measured in an offline render), EQ, share links, export progress and cancel, project save/load, playback, WAV export, service worker install and **working with the network cut off** |
 | `npm run build` | Builds the publishable bundle into `_site/` |
 | `npm run screenshots` | Refreshes the screenshots in `docs/screenshots/{en,pl}/` |

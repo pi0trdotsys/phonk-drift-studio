@@ -100,7 +100,7 @@ npm test                          # składnia + jednostkowe + e2e
 | Polecenie | Co robi |
 |---|---|
 | `npm run check` | Sprawdza składnię skryptów i poprawność manifestu |
-| `npm run test:unit` | 97 testów jednostkowych (`node:test`): stan projektu i migracja v2/v3 → v4, tabele biblioteki brzmień, akordy, sceny auta, walidacja, wzory i skale, automatyka, cofanie, kodowanie linku, słowniki i18n (oba języki kompletne, liczby mnogie), kontrast kolorów obu motywów, kontrola jakości, kodowanie WAV, spójność PWA i paczki |
+| `npm run test:unit` | 98 testów jednostkowych (`node:test`): stan projektu i migracja v2/v3 → v4, tabele biblioteki brzmień, akordy, sceny auta, walidacja, wzory i skale, automatyka, cofanie, kodowanie linku, słowniki i18n (oba języki kompletne, liczby mnogie), kontrast kolorów obu motywów, kontrola jakości, kodowanie WAV, spójność PWA i paczki |
 | `npm run test:e2e` | 122 testy w przeglądarce (Playwright): edytory, obsługa klawiaturą, mikser, **każdy wariant brzmienia renderowany offline (słyszalny, skończony, bez przesteru, różny od pozostałych)**, presety pełnych utworów, VTEC, samouczek, przełączanie języka i motywu, skany dostępności axe, dotyk i pinch, kopiuj/wklej i przeciąganie sekcji, zakres pętli, zoom, automatyka (także zmierzona w renderze offline), EQ, linki, postęp i anulowanie eksportu, zapis i odczyt projektów, odtwarzanie, eksport WAV, instalacja service workera i **działanie po odcięciu sieci** |
 | `npm run build` | Buduje paczkę do publikacji w `_site/` |
 | `npm run screenshots` | Odświeża zrzuty ekranu w `docs/screenshots/{en,pl}/` |
