@@ -230,6 +230,28 @@ select.mini,#loop{background:var(--bg4);border:1px solid var(--ln);border-radius
 .statusbar{display:flex;align-items:center;gap:16px;height:22px;padding:0 10px;background:var(--bg0);border-top:1px solid var(--ln);color:var(--tx2);font-size:11px;white-space:nowrap;overflow:hidden}
 .statusbar .sp{flex:1}
 #msg{color:var(--ac-tx)}
+#tip{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.studio{display:flex;align-items:center;gap:6px;flex:none;color:var(--tx3);font:500 11px/1 var(--mono)}
+.studio svg{width:20px;height:15px}
+
+/* ekran startowy: obrotomierz wkręca się do odcięcia, a cowbell dzwoni; warstwy ruszają się same (transform i opacity), więc start aplikacji ich nie przycina */
+.splash{display:none;position:fixed;inset:0;z-index:300;background:var(--bg0);animation:splOut .16s .74s ease-in both}
+.splash.on{display:grid;place-items:center}
+.spl-icon{position:relative;width:min(36vw,152px);aspect-ratio:1;animation:splIn .24s cubic-bezier(.2,.9,.3,1.2) both}
+.spl-icon svg,.spl-bell{position:absolute;inset:0;width:100%;height:100%}
+.spl-rev{transform-origin:50% 53.9%;animation:splRev .62s .1s both}
+.spl-bell{transform-origin:47% 30%;animation:splRing .58s .18s ease-in-out both}
+.spl-tongue{transform-origin:47% 36%;animation:splTongue .58s .18s ease-in-out both}
+.spl-wave{transform-origin:50% 52.7%;animation:splWave .22s .29s ease-out 2 both}
+.splash .studio{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));gap:9px;color:var(--tx);font-size:13px;animation:splBy .3s .12s ease-out both}
+.splash .studio svg{width:32px;height:24px}
+@keyframes splOut{to{opacity:0;visibility:hidden}}
+@keyframes splIn{from{opacity:0;transform:scale(.86)}}
+@keyframes splRev{0%{opacity:0;transform:rotate(-254deg)}18%{opacity:1}58%{transform:rotate(0);animation-timing-function:ease-out}68%{transform:rotate(-26deg);animation-timing-function:ease-in}78%{transform:rotate(0);animation-timing-function:ease-out}88%{transform:rotate(-14deg);animation-timing-function:ease-in}}
+@keyframes splRing{0%{transform:none}20%{transform:rotate(17deg)}46%{transform:rotate(-15deg)}68%{transform:rotate(8deg)}86%{transform:rotate(-4deg)}}
+@keyframes splTongue{0%{transform:none}12%{transform:rotate(12deg)}26%{transform:rotate(-13deg)}54%{transform:rotate(11deg)}76%{transform:rotate(-6deg)}}
+@keyframes splWave{0%{opacity:0;transform:scale(.84)}35%{opacity:.9}100%{opacity:0;transform:scale(1.14)}}
+@keyframes splBy{from{opacity:0;transform:translateY(6px)}}
 
 /* samouczek */
 .spot{position:fixed;z-index:90;pointer-events:none;border-radius:4px;outline:2px solid var(--ac);box-shadow:0 0 0 9999px rgba(8,9,10,.6);transition:left .25s,top .25s,width .25s,height .25s}

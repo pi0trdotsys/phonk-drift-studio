@@ -20,7 +20,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function open(lang, theme, viewport, scale = 2, touch = false) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: touch, isMobile: touch, locale: lang });
   await ctx.addInitScript(({ lang, theme }) => {
-    localStorage.setItem('phonkStudio.tut.seen', '1'); localStorage.setItem('phonkStudio.lang', lang); localStorage.setItem('phonkStudio.theme', theme);
+    sessionStorage.setItem('phonkStudio.splash', '1'); localStorage.setItem('phonkStudio.tut.seen', '1'); localStorage.setItem('phonkStudio.lang', lang); localStorage.setItem('phonkStudio.theme', theme);
   }, { lang, theme });
   const page = await ctx.newPage();
   await page.goto(URL);

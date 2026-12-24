@@ -18,6 +18,37 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="studio" viewBox="136 122 240 180" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="14" d="M190 130q-22 0-22 22v38q0 22-22 22 22 0 22 22v38q0 22 22 22M322 130q22 0 22 22v38q0 22 22 22-22 0-22 22v38q0 22-22 22"/><path stroke-width="13" d="M204 275V155l104 120V155"/><circle cx="308" cy="285" r="10" fill="currentColor" stroke="none"/></symbol></svg>
+
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="spl-icon">
+    <svg viewBox="0 0 512 512"><defs><linearGradient id="spBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa13d"/><stop offset=".55" stop-color="#f2621f"/><stop offset="1" stop-color="#d93a1c"/></linearGradient><linearGradient id="spSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="spSq"><rect width="512" height="512" rx="115"/></clipPath></defs>
+      <g clip-path="url(#spSq)"><rect width="512" height="512" fill="url(#spBg)"/><ellipse cx="256" cy="-40" rx="330" ry="240" fill="url(#spSheen)"/><path d="M96 396A200 200 0 1 1 416 396" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="12" stroke-linecap="round"/><path d="M382 342A150 150 0 0 1 416 396" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="12" stroke-linecap="round"/><rect x="1.5" y="1.5" width="509" height="509" rx="113.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/></g></svg>
+    <svg class="spl-rev" viewBox="0 0 512 512" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"><path d="M455.2 258.6A200 200 0 0 1 455.9 283" opacity=".3"/><path d="M455.9 283A200 200 0 0 1 443.9 344.4" opacity=".65"/><path d="M443.9 344.4A200 200 0 0 1 416 396"/></svg>
+    <svg class="spl-wave" viewBox="0 0 512 512" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"><path d="M113 218A152 152 0 0 0 113 322M399 218A152 152 0 0 1 399 322"/></svg>
+    <div class="spl-bell">
+      <svg viewBox="0 0 512 512"><defs><linearGradient id="spBell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe4d2"/></linearGradient><filter id="spSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#8a1c06" flood-opacity=".45"/></filter></defs>
+        <g filter="url(#spSh)" transform="rotate(-9 256 270)"><rect x="226" y="128" width="60" height="44" rx="14" fill="#fff"/><path d="M190 168H322Q336 168 340 182L376 340Q380 356 364 356H148Q132 356 136 340L172 182Q176 168 190 168Z" fill="url(#spBell)"/><ellipse cx="256" cy="356" rx="118" ry="20" fill="#c8330f"/><ellipse cx="256" cy="353" rx="106" ry="13" fill="#8f2008" opacity=".55"/><path d="M200 188H224L196 330H168Z" fill="#fff" opacity=".7"/><path d="M226 190H236L212 328H202Z" fill="#fff" opacity=".4"/></g></svg>
+      <svg class="spl-tongue" viewBox="0 0 512 512"><circle cx="256" cy="372" r="15" fill="#fff" transform="rotate(-9 256 270)"/></svg>
+    </div>
+  </div>
+  <div class="studio"><svg><use href="#studio"/></svg>NullPointer Studio</div>
+</div>
+<script>
+/* Ekran startowy: raz na sesję karty, 0,9 s. Znika samym CSS-em, więc nie zostaje po błędzie skryptu; kliknięcie lub klawisz zamyka go od razu. */
+(() => {
+  const s = document.getElementById('splash'), get = (st, k) => { try { return window[st].getItem(k); } catch (e) { return null; } };
+  if (get('sessionStorage', 'phonkStudio.splash') || matchMedia('(prefers-reduced-motion: reduce)').matches) { s.remove(); return; }
+  try { sessionStorage.setItem('phonkStudio.splash', '1'); } catch (e) { /* bez pamięci sesji pokaże się przy każdym wczytaniu */ }
+  const th = get('localStorage', 'phonkStudio.theme');        // motyw od pierwszej klatki, tak jak w applyTheme()
+  if (th === 'light' || (th !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.theme = 'light';
+  const end = () => { s.remove(); removeEventListener('keydown', end, true); };
+  s.addEventListener('animationend', e => { if (e.target === s) end(); });
+  s.addEventListener('click', end); addEventListener('keydown', end, true);
+  s.classList.add('on');
+})();
+</script>
+
 <div id="app">
   <header class="menubar">
     <div class="brand" id="brand"></div>
@@ -78,7 +109,7 @@
     </main>
   </div>
 
-  <footer class="statusbar"><span id="tip"></span><span class="sp"></span><span id="msg" role="status"></span></footer>
+  <footer class="statusbar"><span id="tip"></span><span class="sp"></span><span id="msg" role="status"></span><span class="studio"><svg aria-hidden="true"><use href="#studio"/></svg>NullPointer Studio</span></footer>
 <div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
 </div>
 
