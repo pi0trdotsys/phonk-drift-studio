@@ -1,145 +1,115 @@
+<div align="center">
+
+<img src="icon-192.png" width="96" alt="">
+
 # Phonk Drift Studio
 
-**Polski** · [English](README.md)
+**Studio do tworzenia phonk driftu w przeglądarce: ciężki bas 808, melodia z cowbella i dźwięk sportowego auta.**
 
-[![CI/CD](https://github.com/pi0trdotsys/phonk-drift-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/phonk-drift-studio/actions/workflows/ci.yml)
+[🇬🇧 English](README.md) · 🇵🇱 Polski
 
-Studio do tworzenia **phonk driftu** w przeglądarce: ciężki bas 808, melodia z cowbella i dźwięki przyspieszającego samochodu sportowego. Całość działa na **Web Audio API**, bez serwera, bez bibliotek i bez gotowych sampli. Każdy dźwięk jest syntezowany w locie. Aplikacja jest PWA, więc po pierwszym otwarciu działa **offline**, także po zainstalowaniu na telefonie.
+[![CI](https://github.com/pi0trdotsys/phonk-drift-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/phonk-drift-studio/actions/workflows/ci.yml)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+[![Licencja](https://img.shields.io/github/license/pi0trdotsys/phonk-drift-studio)](LICENSE)
 
-Interfejs jest **po polsku i po angielsku** (przełącznik w *Widok → Język*; przy pierwszej wizycie obowiązuje język przeglądarki), ma **motyw ciemny i jasny** i działa z myszą, klawiaturą oraz dotykiem.
+[**Otwórz studio**](https://pi0trdotsys.github.io/phonk-drift-studio/) · [Wszystkie funkcje](docs/features.pl.md) · [Zgłoś problem](https://github.com/pi0trdotsys/phonk-drift-studio/issues)
 
-**Uruchom online: https://pi0trdotsys.github.io/phonk-drift-studio/**
+</div>
+
+Wybierz styl, wyklikaj rytm na siatce, dobierz silnik auta i wyeksportuj gotowy utwór. Nie ma konta, serwera ani niczego do kupienia. Każdy dźwięk powstaje w przeglądarce w chwili odtwarzania, więc w Twoich utworach nie ma gotowych sampli.
+
+Po pierwszej wizycie studio działa też bez internetu, na komputerze i na telefonie. Jeśli to Twoja pierwsza muzyka, zacznij od wbudowanego samouczka.
+
+## Zrzuty ekranu
 
 ![Widok główny: oś czasu ze ścieżką automatyki, zakresem pętli, sekwencerem i mikserem podczas odtwarzania](docs/screenshots/pl/01-overview.png)
 
-## Co potrafi
+| ![Obrotomierz i pady efektów silnika](docs/screenshots/pl/04-engine.png) | ![Samouczek z podświetleniem sekwencera](docs/screenshots/pl/05-tutorial.png) |
+|:---:|:---:|
+| Silnik: obrotomierz i pady efektów | Samouczek: lekcja z podświetlonym miejscem |
+| ![Piano roll leadu](docs/screenshots/pl/02-piano-roll.png) | <img src="docs/screenshots/pl/08-phone.png" width="150" alt="Widok na telefonie"> |
+| Piano roll: melodia leadu w skali frygijskiej | To samo studio na telefonie |
 
-- **Aranżacja na osi czasu.** Dziewięć ścieżek (bębny, 808, cowbell, lead, klawisze, wokal, przejścia, auto, klimat) i sekcje: intro, build-up, drop, przerwa, outro. Klip włączasz klikiem. Sekcję przeciągasz, żeby zmienić kolejność (na dotyku najpierw przytrzymaj), a jej brzeg, żeby zmienić długość. Można kopiować, wklejać i duplikować sekcje oraz przybliżać oś kółkiem z Ctrl/⌘ albo gestem dwóch palców.
-- **Znaczniki pętli.** Przeciągnij po linijce, żeby ustawić zakres pętli, uchwytami go dopasujesz, a klik w linijkę zaczyna odtwarzanie od tego taktu.
-- **Wzory.** Kilka wzorów (A, B, …) po 1, 2, 4 lub 8 taktów, przypisywanych do sekcji, więc drop może mieć własny wariant. Głośność każdego kroku, swing i humanizacja.
-- **Edytory.** Sekwencer z ośmioma rzędami perkusji (kick, snare, clap, hi-haty, rimshot, shaker, perkusjonalia), siatka efektów auta oraz piano rolle dla basu 808, cowbella, leadu, klawiszy i wokalu z wyborem skali (frygijska, moll, harmoniczna, dominantowa, pentatonika). Zmiana skali przyciąga istniejące nuty. **Biblioteka wzorów perkusji** (22 groove'y: phonk i drift, trap i hip-hop, house, techno, drum & bass, garage, reggaeton, breakbeat i inne, każdy z typowym tempem) jednym kliknięciem zastępuje rzędy perkusji bieżącego wzoru i można ją cofnąć; 808 i cowbell zostają. Zakładka 808 ma odpowiadającą jej **bibliotekę wzorów basu** (22 linie w tych samych trzech rodzinach), przyciąganych do bieżącej skali, a zakładki cowbella, leadu, klawiszy i wokalu mają własne biblioteki (14, 10, 8 i 8 linii). Kroki hi-hata można zamienić w **rolle** (×2, ×3, ×4, ×6) przyciskiem „Rolle hi-hatów" albo klawiszem `R`. **Styl** w pasku transportu (14 stylów od drifta i memphis po drill, house i drum & bass) jednym wyborem ustawia tempo, skalę, silnik, brzmienia, wzory wszystkich ścieżek i scenę auta w dropach; Cofnij przywraca poprzedni projekt.
-- **Ścieżki automatyki.** Rysujesz przejazdy filtra i zmiany głośności na całym utworze: dolno- i górnoprzepustowy filtr mastera, głośność mastera oraz głośność i filtr każdej ścieżki.
-- **Biblioteka brzmień.** Wszystko jest syntezowane, bez próbek: 5 kicków, 4 snare'y, 4 clapy, 4 hi-haty, 4 perkusjonalia, **8 rodzajów 808** (klasyczny, sub, punch, growl, przester, boom, reese, FM), **6 cowbelli** (klasyczny, ciemny, jasny, dzwonek, drewno, dzwoniący), 6 leadów, 5 brzmień klawiszy z trybami akordów oraz syntezator głosu z formantami (aah, ooh, eeh, chop). Do tego korektor na każdej ścieżce i 9 presetów (3 z nich to pełne utwory).
-- **Prawdziwe silniki.** 32 silniki do wyboru z nazwy w czterech grupach (japońskie, amerykańskie, europejskie, ogólne): od Toyoty AE86 4A-GE i Nissana SR20DET po Hondę K20 i S2000 z VTEC (dźwięk jaśnieje po przełączeniu krzywek), RB26DETT, 2JZ-GTE, Mazdę 13B i czterowirnikowego R26B, boksera Subaru EJ20, Mitsubishi Evo 4G63, Chevroleta LS3, Dodge'a Hemi, Hellcata z kompresorem (z wyciem kompresora), Vipera V10, płaskowałowe V8 i V12 Ferrari, pięciocylindrowe Audi, BMW S54, biturbo V8 z Mercedesa-AMG, Bugatti W16, trzycylindrowego GR Yarisa i inne.
-- **Efekty auta.** Obrotomierz, turbo, blow-off, strzały z wydechu, bulgot, zmiany biegów, krótki i długi pisk opon, palenie gumy, ręczny, rozruch, przejazd z efektem Dopplera, ogranicznik obrotów, launch control z antylagiem, redukcje z międzygazem, bączek, nitro, klakson, syrenę, trzaśnięcie drzwi i wycie skrzyni. W sumie 24 pady, każdy na własnym klawiszu. Każda sekcja może mieć własną **scenę auta** (rozruch, przyspieszanie, spokojna jazda, drift, przejazd obok, ogranicznik, launch, redukcje, bączek), a pad REV pozwala rozkręcać silnik na żywo.
-- **Przejścia.** Osobna ścieżka z efektem na wejściu w sekcję (uderzenie, crash, downlifter, boom) i na jej końcu (riser, odwrócony pogłos, narastający werbel), ustawiana w zakładce Sekcja.
-- **Mikser.** Fadery w dB, panorama, mute/solo, mierniki poziomu i master z saturacją oraz sidechainem.
-- **Udostępnianie i eksport.** *Plik → Kopiuj link do projektu* zapisuje cały projekt w adresie URL (bez żadnego serwera). *Eksport WAV* (16-bit stereo, normalizacja do -1 dBFS) pokazuje pasek postępu i można go anulować. Projekty zapisujesz też do pliku `.phonk.json`. Cofanie i ponawianie działa wszędzie.
-- **Samouczek.** 13 interaktywnych lekcji, które podświetlają element interfejsu i potrafią wykonać krok za Ciebie, oraz **kontrola jakości** (16 reguł gatunku) na Twoim projekcie.
+Więcej obrazów jest na [liście funkcji](docs/features.pl.md).
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/pl/02-piano-roll.png" alt="Piano roll leadu"><br><sub><b>Piano roll</b> – lead w skali frygijskiej</sub></td>
-    <td width="50%"><img src="docs/screenshots/pl/03-eq.png" alt="Korektor na ścieżkach"><br><sub><b>EQ</b> – pięć regulatorów na każdej ścieżce</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/pl/04-engine.png" alt="Obrotomierz i pady efektów silnika"><br><sub><b>Silnik</b> – obrotomierz i pady (REV wciśnięty)</sub></td>
-    <td width="50%"><img src="docs/screenshots/pl/05-tutorial.png" alt="Samouczek z podświetleniem sekwencera"><br><sub><b>Samouczek</b> – lekcja z podświetleniem elementu</sub></td>
-  </tr>
-</table>
+## Funkcje
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/pl/09-sound-library.png" alt="Biblioteka brzmień: zestaw, 808, cowbell, lead, klawisze i wokal"><br><sub><b>Brzmienie</b> – wybór rodzaju każdego instrumentu, z odsłuchem po kliknięciu</sub></td>
-    <td width="50%"><img src="docs/screenshots/pl/10-transitions.png" alt="Panel sekcji ze sceną auta i przejściami"><br><sub><b>Sekcja</b> – scena auta i efekty przejść</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/pl/11-car-fx.png" alt="Siatka efektów auta"><br><sub><b>Efekty auta</b> – blow-off, bulgot, pisk opony i zmiana biegu w rytm</sub></td>
-    <td width="50%"></td>
-  </tr>
-</table>
+- **Cały utwór na jednej osi czasu.** Dziewięć ścieżek i sekcje takie jak intro, build-up, drop i przerwa. Można je przeciągać, kopiować i zapętlać.
+- **14 stylów na początek.** Jeden wybór ustawia tempo, skalę, brzmienia, wzory i silnik, od driftu i Memphis po drill, house i drum & bass.
+- **Gotowe wzory.** 22 dla perkusji, 22 dla basu i osobne biblioteki dla cowbella, leadu, klawiszy i wokalu.
+- **32 silniki aut.** Od Toyoty AE86 i Nissana SR20DET po Vipera V10 i Hellcata z kompresorem. Możesz je rozkręcać na żywo.
+- **24 pady z efektami.** Strzały z wydechu, blow-off, pisk opon, launch control, przejazd obok i inne, każdy na własnym klawiszu.
+- **Własne brzmienia.** 8 rodzajów basu 808, 6 cowbelli, perkusja, leady, klawisze i syntetyczny głos, bez żadnych próbek.
+- **Mikser i automatyka.** Głośność, panorama i korektor na każdej ścieżce oraz przejazdy filtra rysowane na całym utworze.
+- **Samouczek z kontrolą jakości.** 13 interaktywnych lekcji. Ostatnia porównuje utwór z 16 zasadami gatunku.
+- **Eksport i udostępnianie.** Plik WAV, plik projektu albo link, który zawiera cały projekt.
+- **Wygodne dla każdego.** Polski i angielski, motyw ciemny i jasny oraz obsługa myszą, klawiaturą i dotykiem.
 
-### Kontrola jakości
+Pełna lista ze skrótami klawiszowymi jest w [docs/features.pl.md](docs/features.pl.md).
 
-Ostatnia lekcja samouczka sprawdza projekt pod kątem zasad gatunku (tempo 130–150 BPM, klaps na 2 i 4, bas zaczynający się od prymy, liczba nut, sidechain, zapas głośności i inne) i podpowiada, co poprawić.
+## Jak zacząć
 
-![Kontrola jakości z jedną niespełnioną regułą](docs/screenshots/pl/06-quality-check.png)
+1. Otwórz [studio](https://pi0trdotsys.github.io/phonk-drift-studio/).
+2. Wybierz **Styl** na górnym pasku albo gotowy utwór z menu **Presety**, a potem naciśnij spację, żeby go odtworzyć.
+3. Zmień rytm, brzmienia i silnik w zakładkach pod osią czasu.
+4. Naciśnij **Eksport WAV**, żeby zapisać utwór.
 
-### Motyw jasny i telefon
+### Instalacja
 
-*Widok → Motyw* daje ciemny, jasny albo „jak w systemie". Na ekranie dotykowym kontrolki rosną do co najmniej 44 px, malowanie kroków przyciąga do najbliższej komórki pod palcem, a oś czasu przewija się i powiększa gestem.
+Otwórz stronę raz i poczekaj, aż się załaduje. Potem:
 
-<img src="docs/screenshots/pl/07-light-theme.png" alt="Motyw jasny" width="560"> <img src="docs/screenshots/pl/08-phone.png" alt="Widok na telefonie" width="200">
+- **iPhone i iPad (Safari):** Udostępnij → Do ekranu początkowego.
+- **Android (Chrome):** menu ⋮ → Zainstaluj aplikację.
+- **Komputer (Chrome i Edge):** ikona instalacji w pasku adresu.
 
-*Wszystkie zrzuty powstają automatycznie ze skryptu `npm run screenshots` (prawdziwa przeglądarka, odtwarzanie w toku), po polsku i po angielsku.*
+Na iPhonie przełącznik wyciszenia może wyciszyć studio. Dźwięk rusza dopiero po pierwszym dotknięciu ekranu, bo tego wymagają przeglądarki.
 
-## Dostępność
+### Aktualizacja
 
-- **Klawiatura:** sekwencer kroków to siatka, po której poruszasz się strzałkami (`Spacja`/`Enter` przełącza krok, `V` włącza tryb głośności). Piano roll ma kursor klawiaturowy, sekcje i punkty automatyki da się przesuwać klawiaturą (`Alt+←/→`, strzałki), a region „na żywo" czyta zmiany czytnikom ekranu.
-- **Kontrast:** kolory są tokenami, a test jednostkowy sprawdza je względem WCAG AA w obu motywach. Strony skanuje też axe w testach przeglądarkowych (ciemny i jasny, polski i angielski).
-- **Fokus** jest zawsze widoczny, a `Spacja` nie uruchamia odtwarzania, gdy fokus jest na przycisku.
+Nowe wersje przychodzą same. Gdy masz internet, studio pobiera zmiany w tle i pokazuje je przy następnym otwarciu.
 
-## Instalacja jako aplikacja (offline)
+### Własna kopia
 
-Otwórz link z demem i poczekaj, aż strona załaduje się raz. Potem:
-
-- **iPhone/iPad (Safari):** Udostępnij → „Dodaj do ekranu początkowego".
-- **Android (Chrome):** menu ⋮ → „Zainstaluj aplikację".
-- **Komputer (Chrome/Edge):** ikona instalacji w pasku adresu.
-
-Uwagi: na iPhonie przełącznik wyciszenia może wyciszać dźwięk z przeglądarki, a dźwięk startuje dopiero po pierwszym dotknięciu ekranu (wymóg przeglądarek).
-
-## Uruchomienie lokalne
-
-Wymagany jest Node.js 20 lub nowszy. Sama aplikacja nie ma zależności, a pakiety są potrzebne tylko do testów.
+Potrzebujesz Node.js 20 lub nowszego. Niczego nie trzeba instalować ani budować:
 
 ```bash
-node tests/serve.js        # http://localhost:4173
+git clone https://github.com/pi0trdotsys/phonk-drift-studio.git
+cd phonk-drift-studio
+node tests/serve.js
 ```
 
-Service worker i instalacja PWA działają na `localhost` oraz przez HTTPS.
+Potem otwórz <http://localhost:4173>. Tryb offline i instalacja działają tylko na `localhost` albo przez HTTPS.
 
-## Testy
+## Prywatność
+
+Twoja muzyka zostaje u Ciebie. Bieżący projekt jest zapisany w przeglądarce, a pliki WAV i pliki projektów powstają na Twoim urządzeniu. Link do projektu zawiera sam projekt po znaku `#`, czyli w części adresu, której przeglądarki nie wysyłają na serwer. Studio łączy się tylko z własną stroną, żeby wczytać swoje pliki, i nie śledzi.
+
+## Technologie
+
+- HTML, CSS i JavaScript, bez frameworków, zależności i bez budowania w czasie pracy nad kodem
+- Web Audio API do wszystkich dźwięków i do eksportu WAV
+- Service worker i manifest (PWA)
+- Testy: wbudowany moduł Node.js, Playwright i axe
+- Publikowanie: GitHub Actions i GitHub Pages
+
+## Dla deweloperów
 
 ```bash
 npm ci
 npx playwright install chromium   # raz, dla testów w przeglądarce
-npm test                          # składnia + jednostkowe + e2e
+npm test                          # składnia, testy jednostkowe i testy w przeglądarce
 ```
 
-| Polecenie | Co robi |
-|---|---|
-| `npm run check` | Sprawdza składnię skryptów i poprawność manifestu |
-| `npm run test:unit` | 98 testów jednostkowych (`node:test`): stan projektu i migracja v2/v3 → v4, tabele biblioteki brzmień, akordy, sceny auta, walidacja, wzory i skale, automatyka, cofanie, kodowanie linku, słowniki i18n (oba języki kompletne, liczby mnogie), kontrast kolorów obu motywów, kontrola jakości, kodowanie WAV, spójność PWA i paczki |
-| `npm run test:e2e` | 122 testy w przeglądarce (Playwright): edytory, obsługa klawiaturą, mikser, **każdy wariant brzmienia renderowany offline (słyszalny, skończony, bez przesteru, różny od pozostałych)**, presety pełnych utworów, VTEC, samouczek, przełączanie języka i motywu, skany dostępności axe, dotyk i pinch, kopiuj/wklej i przeciąganie sekcji, zakres pętli, zoom, automatyka (także zmierzona w renderze offline), EQ, linki, postęp i anulowanie eksportu, zapis i odczyt projektów, odtwarzanie, eksport WAV, instalacja service workera i **działanie po odcięciu sieci** |
-| `npm run build` | Buduje paczkę do publikacji w `_site/` |
-| `npm run screenshots` | Odświeża zrzuty ekranu w `docs/screenshots/{en,pl}/` |
+Co sprawdza każdy test, jak działa publikowanie i co jest w którym pliku, opisuje [docs/development.pl.md](docs/development.pl.md).
 
-Lokalnie testy e2e można uruchomić na zainstalowanym Chrome: `PW_CHANNEL=chrome npm run test:e2e`.
+## Status projektu
 
-## CI/CD
+Projekt aktywny. Znane ograniczenia:
 
-Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) działa przy każdym pushu na `main` i w każdym pull requeście:
-
-1. **Składnia i testy jednostkowe** (Node 22).
-2. **Testy w przeglądarce** (Playwright, Chromium). Przy błędzie raport i ślady trafiają jako artefakt.
-3. **Wdrożenie na GitHub Pages**, tylko z `main` i tylko gdy oba poprzednie kroki przejdą. Skrypt `scripts/build.js` kopiuje do paczki wyłącznie pliki aplikacji i wpisuje do `sw.js` unikalną wersję cache (skrót commita), więc każde wdrożenie samo odświeża aplikację na urządzeniach, bez ręcznego podbijania numeru.
-
-## Struktura
-
-| Plik | Zawartość |
-|---|---|
-| `index.html`, `style.css` | Szkielet, wygląd i dwa motywy interfejsu |
-| `i18n.js`, `lang-en.js`, `lang-pl.js` | Warstwa tłumaczeń i dwa słowniki |
-| `audio.js` | Silnik audio: graf sygnału, silniki i sceny auta, harmonogram, render offline z postępem, WAV |
-| `voices.js` | Biblioteka brzmień: zestawy perkusji, 808, cowbelle, lead, klawisze, wokal, przejścia i efekty auta |
-| `state.js` | Model projektu (wzory, automatyka, skale), walidacja, migracja, presety, cofanie, generator wzorów |
-| `share.js` | Kodowanie projektu do linku (deflate + base64url) i z powrotem |
-| `ui.js` | Szkielet: transport, menu, mikser, eksport, skróty, motywy |
-| `arrange.js` | Oś czasu: sekcje, przeciąganie, zakres pętli, zoom, ścieżki automatyki |
-| `editor.js` | Sekwencer, piano rolle, biblioteka brzmień, EQ, silnik i sekcja |
-| `tutorial.js` | Lekcje i kontrola jakości |
-| `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-*.png` | PWA: praca offline i instalacja. Ikonę generuje z `icon.svg` skrypt `scripts/make-icons.mjs` |
-| `tests/`, `scripts/`, `docs/` | Testy, narzędzia i zrzuty ekranu |
-
-## Skróty klawiszowe
-
-`Spacja` odtwarzaj/stop · `Ctrl/⌘+Z` cofnij · `Ctrl/⌘+Shift+Z` ponów · `Ctrl/⌘+C` / `V` / `D` kopiuj, wklej, duplikuj zaznaczoną sekcję · `Delete` usuń ją · `Alt+←/→` przesuń ją · `V` tryb głośności kroków · `R` (przytrzymaj) rozkręć silnik · `B` blow-off · `S` pisk opon · `P` strzały · `W` szept · `C` crash · `H` cowbell · `G` zmiana biegu · `U` bulgot · `K` pisk opony · `F` flutter · `O` palenie gumy · `D` ręczny · `I` rozruch · `J` przejazd
-
-## Prawa autorskie
-
-Wszystkie dźwięki powstają w przeglądarce przez syntezę, więc w utworach nie ma cudzych sampli.
+- Przeglądarka pamięta tylko jeden projekt, ten bieżący. Pozostałe zapisuj przez *Plik → Zapisz projekt*.
+- Gotowe utwory eksportują się tylko do WAV. Do MP3 potrzebny jest inny program.
+- Zasady w kontroli jakości to podpowiedzi dotyczące gatunku, a nie ocena Twojej muzyki.
 
 ## Licencja
 
-[MIT](LICENSE) © 2026 Piotr Rosiński
+[MIT](LICENSE). Wszystkie dźwięki są syntezowane w przeglądarce, więc w Twoich utworach nie ma cudzych sampli.
