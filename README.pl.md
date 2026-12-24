@@ -41,7 +41,7 @@ Więcej obrazów jest na [liście funkcji](docs/features.pl.md).
 - **24 pady z efektami.** Strzały z wydechu, blow-off, pisk opon, launch control, przejazd obok i inne, każdy na własnym klawiszu.
 - **Własne brzmienia.** 8 rodzajów basu 808, 6 cowbelli, perkusja, leady, klawisze i syntetyczny głos, bez żadnych próbek.
 - **Mikser i automatyka.** Głośność, panorama i korektor na każdej ścieżce oraz przejazdy filtra rysowane na całym utworze.
-- **Samouczek z kontrolą jakości.** 13 interaktywnych lekcji. Ostatnia porównuje utwór z 16 regułami gatunku.
+- **Samouczek z kontrolą jakości.** 13 interaktywnych lekcji. Ostatnia porównuje utwór z 16 zasadami gatunku.
 - **Eksport i udostępnianie.** Plik WAV, plik projektu albo link, który zawiera cały projekt.
 - **Wygodne dla każdego.** Polski i angielski, motyw ciemny i jasny oraz obsługa myszą, klawiaturą i dotykiem.
 
@@ -108,7 +108,7 @@ Projekt aktywny. Znane ograniczenia:
 
 - Przeglądarka pamięta tylko jeden projekt, ten bieżący. Pozostałe zapisuj przez *Plik → Zapisz projekt*.
 - Gotowe utwory eksportują się tylko do WAV. Do MP3 potrzebny jest inny program.
-- Reguły w kontroli jakości to podpowiedzi dotyczące gatunku, a nie ocena Twojej muzyki.
+- Zasady w kontroli jakości to podpowiedzi dotyczące gatunku, a nie ocena Twojej muzyki.
 
 ## Licencja
 

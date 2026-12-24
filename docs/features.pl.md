@@ -90,11 +90,11 @@ Osobna ścieżka dodaje efekt na początku sekcji (uderzenie, crash, downlifter,
 
 Samouczek ma 13 interaktywnych lekcji. Podświetlają właściwe miejsce na ekranie, a większość z nich potrafi wykonać krok za Ciebie.
 
-Ostatnia lekcja sprawdza projekt pod kątem 16 zasad gatunku: tempo 130–150 BPM, klaśnięcie na 2 i 4, bas zaczynający się od prymy, liczba nut, sidechain, zapas głośności i inne. Podpowiada też, co poprawić.
+Ostatnia lekcja sprawdza projekt pod kątem 16 zasad gatunku: tempo 130–150 BPM, clap na 2 i 4, bas zaczynający się od prymy, liczba nut, sidechain, zapas głośności i inne. Podpowiada też, co poprawić.
 
-![Kontrola jakości z niespełnionymi regułami](screenshots/pl/06-quality-check.png)
+![Kontrola jakości z niespełnionymi zasadami](screenshots/pl/06-quality-check.png)
 
-*Kontrola jakości: lista reguł z podpowiedziami.*
+*Kontrola jakości: lista zasad z podpowiedziami.*
 
 ## Języki, motywy i dotyk
 
